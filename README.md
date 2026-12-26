@@ -104,7 +104,8 @@ This request came in German and in centimetres. The reply is in German too, and 
 - **Reading:** Claude read all 26 sample requests without seeing the answers. All 455 details were right, all 28 planted problems were flagged, and no wrong price got through. `npm run eval` scores that recording.
 - **That score flatters it a little.** In a first run every price was also right, but four details differed from the answers and six flags weren't needed. That led to clearer rules, a reworded sample and two corrected answers, so the second run was on samples the rules had been improved with.
 - **Replies:** Claude wrote 24 replies and the tool accepted all of them. That shows the figures are right, not that the tone suits your business.
-- **Not yet tested:** the live Claude API (the code is tested against a stand-in), and real customers' requests. The samples are clean and short, and the price list has 53 products. Expect more questions and more mistakes on messy handwriting, long documents and lists with thousands of similar products.
+- **Live Claude API:** on 26 December 2026 the same 26 samples were read in one run through the API, set to Claude Opus 5.6. All 455 details and all 81 prices and totals were right, all 28 planted problems were flagged, and nothing was flagged for no reason. The tool accepted every reply. These are the samples the rules were improved with, so this shows that the API route works, not how it will do on new requests. `npm run eval:live` repeats it.
+- **Not yet tested:** real customers' requests. The samples are clean and short, and the price list has 53 products. Expect more questions and more mistakes on messy handwriting, long documents and lists with thousands of similar products.
 
 Start with last month's requests and compare with what you really quoted.
 
