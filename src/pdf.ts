@@ -72,6 +72,12 @@ export async function quotePdf(quote: Quote, about: { number: string | null; dat
   };
   const priced = quote.lines.filter((l) => l.state === "priced");
   const totals = (1 + Number(Boolean(quote.delivery)) + quote.taxes.length) * 17 + 44;
+  // Short terms and notes sit to the left of the total, so they don't need a page of their own.
+  const last = [...(priced.length && !quote.delivery ? [w.not_included] : []), ...settings.quote.notes];
+  const aside = { width: width * 0.4 };
+  const asideHeight = (quote.payment_terms ? doc.font("body").fontSize(9).heightOfString(t(w.terms), aside) + doc.fontSize(10).heightOfString(t(quote.payment_terms), aside) + 10 : 0)
+    + last.reduce((sum, note) => sum + doc.fontSize(9).heightOfString(t(note), aside) + 1, 0);
+  const beside = priced.length > 0 && asideHeight <= totals;
   if (priced.length) head();
   for (const line of priced) {
     const small = [line.code, line.how].filter(Boolean).join("  ·  ");
@@ -95,6 +101,17 @@ export async function quotePdf(quote: Quote, about: { number: string | null; dat
     if (quote.delivery) sums.push([w.delivery, quote.delivery.amount === "0" ? w.free : bare(quote.delivery.amount)]);
     for (const tax of quote.taxes) sums.push([quote.taxes.length > 1 ? `${tax.name} ${tax.rate}% (${bare(tax.taxable)})` : `${tax.name} ${tax.rate}%`, bare(tax.amount)]);
     doc.y += 4;
+    const top = doc.y;
+    if (beside) {
+      if (quote.payment_terms) {
+        doc.fontSize(9).fillColor(soft).text(t(w.terms), left, top, aside);
+        doc.fontSize(10).fillColor(ink).text(t(quote.payment_terms), left, doc.y + 1, aside);
+        doc.y += 9;
+      }
+      for (const note of last) doc.fontSize(9).fillColor(soft).text(t(note), left, doc.y + 1, aside);
+    }
+    const under = doc.y;
+    doc.y = top;
     for (const [label, value] of sums) {
       const at = doc.y;
       doc.fontSize(10).fillColor(soft).text(t(label), left + width * 0.45, at, { width: width * 0.33, align: "right" });
@@ -104,7 +121,7 @@ export async function quotePdf(quote: Quote, about: { number: string | null; dat
     const at = doc.y + 3;
     doc.font("bold").fontSize(13).fillColor(ink).text(t(w.total), left + width * 0.3, at, { width: width * 0.36, align: "right" }).text(cash(quote.total), left + width * 0.68, at, { width: width * 0.32, align: "right" });
     doc.font("body");
-    doc.y = at + 34;
+    doc.y = Math.max(at + 34, under + 10);
   }
 
   const notes = (title: string, list: string[]) => {
@@ -115,9 +132,8 @@ export async function quotePdf(quote: Quote, about: { number: string | null; dat
     doc.y += 10;
   };
   notes(w.still, quote.lines.filter((l) => l.state === "open").map((l) => l.asked || l.name));
-  if (quote.payment_terms) notes(w.terms, [quote.payment_terms]);
-  const last = [...(priced.length && !quote.delivery ? [w.not_included] : []), ...settings.quote.notes];
-  for (const note of last) { space(16); doc.fontSize(9).fillColor(soft).text(t(note), left, doc.y + 1, { width }); }
+  if (quote.payment_terms && !beside) notes(w.terms, [quote.payment_terms]);
+  if (!beside) for (const note of last) { space(16); doc.fontSize(9).fillColor(soft).text(t(note), left, doc.y + 1, { width }); }
 
   const pages = doc.bufferedPageRange();
   if (pages.count > 1) for (let i = 0; i < pages.count; i++) {
