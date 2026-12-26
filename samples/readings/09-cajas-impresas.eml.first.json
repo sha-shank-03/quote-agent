@@ -1,0 +1,42 @@
+{
+ "kind": "price_request",
+ "language": "es",
+ "customer": {
+  "name": "Lucía Benítez",
+  "company": "Café Altura",
+  "email": "lucia@cafealtura.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "1,500 cajas impresas con nuestro logo, medida interior 12 x 8 x 4 pulgadas",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "BX-PRINT",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "1500",
+   "unit": "cajas",
+   "counts": "units",
+   "details": [
+    {
+     "name": "inside size",
+     "value": "12 x 8 x 4 pulgadas"
+    }
+   ]
+  }
+ ],
+ "also_asked": [
+  {
+   "about": "samples",
+   "words": "¿Me pueden mandar una muestra antes?"
+  }
+ ],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

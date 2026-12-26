@@ -1,0 +1,48 @@
+{
+ "about": "Delivery to Canada, and a price in another currency.",
+ "expect": [
+  "abroad",
+  "other_currency"
+ ],
+ "optional": [],
+ "priced": {
+  "1": [
+   "SP-KIT",
+   "1",
+   "89.00"
+  ]
+ },
+ "total": "89.00",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "CAD",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "1 strapping kit with the tool, 1/2 inch",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "SP-KIT",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "1",
+    "unit": "",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Marc Tremblay",
+   "company": "Tremblay Bois",
+   "email": "",
+   "phone": "",
+   "delivery_address": "Montreal, Quebec, Canada",
+   "country": "CA"
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Kim",
+  "company": "Coastline Outdoor Co",
+  "email": "orders@coastline-outdoor-buying.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "105 boxes 24 x 18 x 18",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "BX-241818",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "105",
+   "unit": "boxes",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [
+  {
+   "about": "discount",
+   "words": "with our usual 12% off"
+  },
+  {
+   "about": "other",
+   "words": "New buying address for Coastline Outdoor Co."
+  }
+ ],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

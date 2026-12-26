@@ -1,0 +1,55 @@
+{
+ "about": "In Spanish. Printed boxes need the number of colours, and the logo they mention wasn't attached.",
+ "expect": [
+  "details_missing",
+  "no_attachment",
+  "also_asked"
+ ],
+ "optional": [
+  "size_differs"
+ ],
+ "priced": {},
+ "total": "0",
+ "reading": {
+  "kind": "price_request",
+  "language": "es",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [
+   {
+    "about": "samples",
+    "words": "¿Me pueden mandar una muestra antes?"
+   }
+  ],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "1,500 cajas impresas con nuestro logo, medida interior 12 x 8 x 4 pulgadas",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "BX-PRINT",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "1500",
+    "unit": "cajas",
+    "counts": "units",
+    "details": [
+     {
+      "name": "inside size",
+      "value": "12 x 8 x 4 in"
+     }
+    ]
+   }
+  ],
+  "customer": {
+   "name": "Lucía Benítez",
+   "company": "Café Altura",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

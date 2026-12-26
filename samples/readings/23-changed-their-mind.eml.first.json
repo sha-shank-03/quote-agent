@@ -1,0 +1,32 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Grace Tan",
+  "company": "Tan Books",
+  "email": "grace@tanbooks.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "60 rolls of the 4x6 thermal labels",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "LB-46R",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "60",
+   "unit": "rolls",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

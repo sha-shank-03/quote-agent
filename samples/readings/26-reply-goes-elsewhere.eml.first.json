@@ -1,0 +1,32 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Mara Lindqvist",
+  "company": "Juniper & Fig",
+  "email": "mara@juniperandfig.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "20 rolls of black stretch wrap, 18 inch",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "SW-18B",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "20",
+   "unit": "rolls",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

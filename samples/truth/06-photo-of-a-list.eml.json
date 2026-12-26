@@ -1,0 +1,100 @@
+{
+ "about": "A phone photo of a handwritten list. A coffee ring covers one number.",
+ "expect": [
+  "no_quantity"
+ ],
+ "optional": [
+  "unclear"
+ ],
+ "priced": {
+  "1": [
+   "MK-BLK",
+   "24",
+   "25.20"
+  ],
+  "2": [
+   "BW-012",
+   "4",
+   "95.60"
+  ],
+  "3": [
+   "ZB-68",
+   "2",
+   "76.00"
+  ]
+ },
+ "total": "241.80",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [
+   {
+    "field": "lines[3].quantity",
+    "why": "A stain covers the number"
+   }
+  ],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "Black markers 24",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "MK-BLK",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "24",
+    "unit": "",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Bubble wrap, BIG bubbles 4 rolls",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "BW-012",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "4",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Zip bags 6x8 thin ones (2 mil) 2 cases",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "ZB-68",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "2",
+    "unit": "cases",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "FRAGILE tape rolls",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "TP-F2",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Bea",
+   "company": "Holloway Gifts",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

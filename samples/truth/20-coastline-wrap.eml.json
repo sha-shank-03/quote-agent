@@ -1,0 +1,47 @@
+{
+ "about": "The price break and their 12% together leave too little.",
+ "expect": [
+  "low_margin"
+ ],
+ "optional": [],
+ "priced": {
+  "1": [
+   "SW-18C",
+   "200",
+   "1724.00"
+  ]
+ },
+ "total": "1724.00",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "200 rolls of the clear 18 inch hand stretch wrap",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "SW-18C",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "200",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Ruben Sato",
+   "company": "Coastline Outdoor Co",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

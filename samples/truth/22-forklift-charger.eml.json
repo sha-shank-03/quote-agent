@@ -1,0 +1,59 @@
+{
+ "about": "One thing you don't sell. A person must price it or leave it out.",
+ "expect": [
+  "not_in_list"
+ ],
+ "optional": [],
+ "priced": {
+  "1": [
+   "KN-SAF",
+   "12",
+   "69.60"
+  ]
+ },
+ "total": "114.60",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "12 safety box cutters",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "KN-SAF",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "12",
+    "unit": "",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "1 forklift battery charger, 48V",
+    "code_written": "",
+    "fit": "none",
+    "product_code": "",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "1",
+    "unit": "",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Paul Whitaker",
+   "company": "Whitaker Logistics",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

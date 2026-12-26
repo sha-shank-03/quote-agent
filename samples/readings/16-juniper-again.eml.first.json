@@ -1,0 +1,56 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Mara Lindqvist",
+  "company": "Juniper & Fig",
+  "email": "mara@juniperandfig.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "500 boxes 16x12x8",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "BX-16128",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "500",
+   "unit": "boxes",
+   "counts": "units",
+   "details": []
+  },
+  {
+   "asked": "36 rolls of the clear 2 inch tape",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "TP-C2",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "36",
+   "unit": "rolls",
+   "counts": "units",
+   "details": []
+  },
+  {
+   "asked": "12 rolls of 4x6 thermal labels",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "LB-46R",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "12",
+   "unit": "rolls",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

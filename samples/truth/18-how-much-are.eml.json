@@ -1,0 +1,53 @@
+{
+ "about": "No quantities at all. They must be asked for, not taken as 1.",
+ "expect": [
+  "no_quantity"
+ ],
+ "optional": [],
+ "priced": {},
+ "total": "0",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "bubble mailers in size #2",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "PM-2",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "",
+    "unit": "",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "3x4 zip bags",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "ZB-34",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "",
+    "unit": "",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Sofia",
+   "company": "Marsh Prints",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

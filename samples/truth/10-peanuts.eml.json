@@ -1,0 +1,61 @@
+{
+ "about": "Asks for something that was dropped in October.",
+ "expect": [
+  "not_available"
+ ],
+ "optional": [
+  "also_asked"
+ ],
+ "priced": {
+  "2": [
+   "TP-GUN",
+   "2",
+   "23.00"
+  ]
+ },
+ "total": "68.00",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "5 bags of packing peanuts",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "PN-12",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "5",
+    "unit": "bags",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "2 tape guns",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "TP-GUN",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "2",
+    "unit": "",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Walt Brewer",
+   "company": "Brewer Antiques",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

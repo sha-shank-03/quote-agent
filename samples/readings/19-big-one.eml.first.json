@@ -1,0 +1,37 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Derek Vaughn",
+  "company": "Vaughn Moving & Storage",
+  "email": "dvaughn@vaughnmoving.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "2,500 of the 24x24x24 double wall boxes",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "BX-242424D",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "2500",
+   "unit": "boxes",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [
+  {
+   "about": "discount",
+   "words": "What's your best price on 2,500 of the 24x24x24 double wall boxes?"
+  }
+ ],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

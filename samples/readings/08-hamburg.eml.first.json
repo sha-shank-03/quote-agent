@@ -1,0 +1,49 @@
+{
+ "kind": "price_request",
+ "language": "de",
+ "customer": {
+  "name": "Jonas Petersen",
+  "company": "Petersen Keramik GmbH",
+  "email": "einkauf@petersen-keramik.example",
+  "phone": "",
+  "delivery_address": "Hamburg, Deutschland",
+  "country": "DE"
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "1.000 Versandkartons 40 x 30 x 20 cm",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "BX-16128",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "1000",
+   "unit": "Versandkartons",
+   "counts": "units",
+   "details": []
+  },
+  {
+   "asked": "72 Rollen Packband transparent, 5 cm breit",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "TP-C2",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "72",
+   "unit": "Rollen",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [
+  {
+   "about": "delivery",
+   "words": "Was kostet der Versand?"
+  }
+ ],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

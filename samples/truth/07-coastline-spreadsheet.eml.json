@@ -1,0 +1,232 @@
+{
+ "about": "Twelve items in a spreadsheet, from a customer with 12% off.",
+ "expect": [],
+ "optional": [],
+ "priced": {
+  "1": [
+   "BX-864",
+   "1000",
+   "420.00"
+  ],
+  "2": [
+   "BX-12109",
+   "500",
+   "415.00"
+  ],
+  "3": [
+   "BX-241818",
+   "150",
+   "456.00"
+  ],
+  "4": [
+   "TP-B2",
+   "144",
+   "227.52"
+  ],
+  "5": [
+   "TP-GUN",
+   "10",
+   "87.10"
+  ],
+  "6": [
+   "BW-316",
+   "12",
+   "202.80"
+  ],
+  "7": [
+   "PF-R90",
+   "10",
+   "272.80"
+  ],
+  "8": [
+   "PM-2",
+   "1000",
+   "270.00"
+  ],
+  "9": [
+   "MP-1419",
+   "5000",
+   "850.00"
+  ],
+  "10": [
+   "KN-SAF",
+   "12",
+   "61.20"
+  ],
+  "11": [
+   "KN-BLD",
+   "10",
+   "32.60"
+  ],
+  "12": [
+   "TB-3",
+   "240",
+   "300.00"
+  ]
+ },
+ "total": "3595.02",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "CO-1187",
+  "needed_by": "2027-01-15",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "Carton 8x6x4 in 1000 pcs",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "BX-864",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "1000",
+    "unit": "pcs",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Carton 12x10x9 in 500 pcs",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "BX-12109",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "500",
+    "unit": "pcs",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Carton 24x18x18 in 150 pcs",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "BX-241818",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "150",
+    "unit": "pcs",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Tape brown 2\" 144 rolls",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "TP-B2",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "144",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Tape gun, 2\" 10 pcs",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "TP-GUN",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "10",
+    "unit": "pcs",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Bubble wrap small bubble (3/16) 12 rolls",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "BW-316",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "12",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Kraft void fill paper 10 rolls",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "PF-R90",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "10",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Padded mailer #2 1000 pcs",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "PM-2",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "1000",
+    "unit": "pcs",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Courier bag white 14.5x19 5000 pcs",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "MP-1419",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "5000",
+    "unit": "pcs",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Safety knife 12 pcs",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "KN-SAF",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "12",
+    "unit": "pcs",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Spare blades for safety knife 10 packs",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "KN-BLD",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "10",
+    "unit": "packs",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Mailing tube 3x24 w/ caps 240 pcs",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "TB-3",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "240",
+    "unit": "pcs",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Ruben Sato",
+   "company": "Coastline Outdoor Co",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

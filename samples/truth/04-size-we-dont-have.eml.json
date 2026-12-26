@@ -1,0 +1,63 @@
+{
+ "about": "One box size isn't in the list. The nearest is offered, not swapped in quietly.",
+ "expect": [
+  "close_only"
+ ],
+ "optional": [],
+ "priced": {
+  "2": [
+   "SW-18C",
+   "48",
+   "523.20"
+  ]
+ },
+ "total": "568.20",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "300 boxes, 20 x 16 x 10 inches",
+    "code_written": "",
+    "fit": "close",
+    "product_code": "",
+    "other_codes": [
+     "BX-181818"
+    ],
+    "differs": [
+     "No 20 x 16 x 10 in box"
+    ],
+    "quantity": "300",
+    "unit": "boxes",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "48 rolls of clear pallet wrap, 18 inch wide",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "SW-18C",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "48",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Elena Duarte",
+   "company": "Duarte Ceramics",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

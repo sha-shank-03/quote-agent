@@ -1,0 +1,60 @@
+{
+ "about": "Ten gloves or ten boxes? And a number written as words.",
+ "expect": [
+  "unit_unclear",
+  "quantity_in_words"
+ ],
+ "optional": [],
+ "priced": {
+  "2": [
+   "MK-BLK",
+   "24",
+   "25.20"
+  ]
+ },
+ "total": "70.20",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "10 nitrile gloves size large",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "GL-NL",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "10",
+    "unit": "gloves",
+    "counts": "unclear",
+    "details": []
+   },
+   {
+    "asked": "two dozen black markers",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "MK-BLK",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "24",
+    "unit": "",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Ines",
+   "company": "Novak Bakery",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

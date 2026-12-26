@@ -1,0 +1,35 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Tom Okafor",
+  "company": "Okafor Auto Detail",
+  "email": "tom@okaforautodetail.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "20 boxes of medium gloves? The powder free ones.",
+   "code_written": "",
+   "fit": "choice",
+   "product_code": "",
+   "other_codes": [
+    "GL-NM",
+    "GL-LM"
+   ],
+   "differs": [],
+   "quantity": "20",
+   "unit": "boxes",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

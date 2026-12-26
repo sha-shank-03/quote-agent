@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quotes to review</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="headline"><h1 id="headline">Loading requests</h1><p id="worth"></p></div>
+  <label class="who">Your name <input id="person" autocomplete="name" maxlength="80"></label>
+</header>
+<p id="message" class="message" role="status" hidden></p>
+<main class="desk" id="desk">
+  <nav class="list" id="list" aria-label="Requests"></nav>
+  <section class="request" id="request" aria-label="What the customer sent"></section>
+  <section class="quote" id="quote" aria-label="The quote"></section>
+</main>
+<datalist id="products"></datalist>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

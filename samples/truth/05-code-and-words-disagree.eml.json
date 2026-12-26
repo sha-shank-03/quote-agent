@@ -1,0 +1,49 @@
+{
+ "about": "The code is for a single wall box, the words say double wall.",
+ "expect": [
+  "differs"
+ ],
+ "optional": [],
+ "priced": {
+  "1": [
+   "BX-16128",
+   "100",
+   "138.00"
+  ]
+ },
+ "total": "183.00",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "90 pcs of BX-16128 cost, the double wall 16x12x8",
+    "code_written": "BX-16128",
+    "fit": "exact",
+    "product_code": "BX-16128",
+    "other_codes": [],
+    "differs": [
+     "They want double wall, and this code is single wall"
+    ],
+    "quantity": "90",
+    "unit": "pcs",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Greg Hollis",
+   "company": "Hollis Parts",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

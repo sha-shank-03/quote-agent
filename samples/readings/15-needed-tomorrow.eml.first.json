@@ -1,0 +1,32 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Nadia Fraser",
+  "company": "Eastport Bottling",
+  "email": "nadia@eastportbottling.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "2026-12-23",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "10 rolls of 20 inch machine stretch wrap",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "SW-20M",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "10",
+   "unit": "rolls",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

@@ -1,0 +1,44 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "H. Whitcombe",
+  "company": "Whitcombe Stone & Tile",
+  "email": "yard@whitcombestone.example",
+  "phone": "555 010 3390",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "60 wooden pallets 48 x 40",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "PL-4840",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "60",
+   "unit": "pallets",
+   "counts": "units",
+   "details": []
+  },
+  {
+   "asked": "300 corner protectors 2 x 2 x 48",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "CB-2",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "300",
+   "unit": "corner protectors",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

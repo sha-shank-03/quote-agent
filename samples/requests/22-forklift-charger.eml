@@ -1,0 +1,15 @@
+From: "Paul Whitaker" <paul@whitakerlogistics.example>
+To: "Brightwater Packing Supply" <sales@brightwaterpacking.example>
+Subject: Warehouse bits
+Date: Mon, 21 Dec 2026 17:15:00 +0000
+Message-ID: <22.sample@whitakerlogistics.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_d68f00c34bc98a99bd51eeb7"
+
+--=_d68f00c34bc98a99bd51eeb7
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: base64
+
+SGksDQoNClBsZWFzZSBxdW90ZToNCjEyIHNhZmV0eSBib3ggY3V0dGVycw0KMSBmb3JrbGlmdCBi
+YXR0ZXJ5IGNoYXJnZXIsIDQ4Vg0KDQpQYXVsIFdoaXRha2VyDQpXaGl0YWtlciBMb2dpc3RpY3M=
+--=_d68f00c34bc98a99bd51eeb7--

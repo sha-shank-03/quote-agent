@@ -1,0 +1,16 @@
+{
+  "business": { "name": "Brightwater Packing Supply", "address": "410 Dock Road, Portland, OR 97210, United States", "email": "sales@brightwaterpacking.example", "phone": "+1 555 010 4460", "tax_id": "", "country": "US", "signed_by": "Dana Ortiz" },
+  "currency": "USD",
+  "tax": { "name": "Sales tax", "rate": "0" },
+  "delivery": { "charge": "45.00", "free_from": "750.00" },
+  "quote": {
+    "prefix": "Q-", "first_number": 2041, "valid_days": 30, "payment_terms": "Payment in full before shipping, by card or bank transfer.",
+    "notes": ["Prices are for the quantities shown.", "Sample quote. Made up for testing."]
+  },
+  "customers": [
+    { "name": "Juniper & Fig", "emails": ["juniperandfig.example"], "discount_percent": "8", "payment_terms": "30 days from the invoice date" },
+    { "name": "Coastline Outdoor Co", "also_known_as": ["Coastline Outdoor"], "emails": ["coastlineoutdoor.example"], "discount_percent": "12", "payment_terms": "30 days from the invoice date" },
+    { "name": "Millbrook Community Pantry", "emails": ["pantry.manager@freemail.example"], "discount_percent": "5" }
+  ],
+  "rules": { "approval_limit": "5000", "minimum_margin_percent": "18", "largest_discount_percent": "10" }
+}

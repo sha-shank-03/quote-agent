@@ -1,0 +1,47 @@
+{
+ "about": "Wants it on December 23, but it takes three days.",
+ "expect": [
+  "too_late"
+ ],
+ "optional": [],
+ "priced": {
+  "1": [
+   "SW-20M",
+   "10",
+   "535.00"
+  ]
+ },
+ "total": "580.00",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "2026-12-23",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "10 rolls of 20 inch machine stretch wrap",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "SW-20M",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "10",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Nadia Fraser",
+   "company": "Eastport Bottling",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

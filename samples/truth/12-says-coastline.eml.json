@@ -1,0 +1,53 @@
+{
+ "about": "Says they are a known customer, from an address you don't know, and wants the usual discount.",
+ "expect": [
+  "customer_not_sure",
+  "also_asked"
+ ],
+ "optional": [],
+ "priced": {
+  "1": [
+   "BX-241818",
+   "105",
+   "404.25"
+  ]
+ },
+ "total": "449.25",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [
+   {
+    "about": "discount",
+    "words": "with our usual 12% off"
+   }
+  ],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "105 boxes 24 x 18 x 18",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "BX-241818",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "105",
+    "unit": "boxes",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Kim",
+   "company": "Coastline Outdoor Co",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

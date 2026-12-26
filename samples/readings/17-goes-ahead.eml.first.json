@@ -1,0 +1,24 @@
+{
+ "kind": "order",
+ "language": "en",
+ "customer": {
+  "name": "Colin Adebayo",
+  "company": "",
+  "email": "colin@adebayoprint.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "Q-2033",
+ "needed_by": "",
+ "currency": "",
+ "lines": [],
+ "also_asked": [
+  {
+   "about": "payment",
+   "words": "send the invoice"
+  }
+ ],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

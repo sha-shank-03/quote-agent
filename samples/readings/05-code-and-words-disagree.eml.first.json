@@ -1,0 +1,34 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Greg Hollis",
+  "company": "Hollis Parts",
+  "email": "ghollis@hollisparts.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "90 pcs of BX-16128 cost, the double wall 16x12x8",
+   "code_written": "BX-16128",
+   "fit": "exact",
+   "product_code": "BX-16128",
+   "other_codes": [],
+   "differs": [
+    "asked for double wall, but BX-16128 is not the double wall box"
+   ],
+   "quantity": "90",
+   "unit": "pcs",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

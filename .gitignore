@@ -1,0 +1,8 @@
+node_modules/
+# Your own requests, prices and settings live here. They must never be committed.
+my-quotes/
+demo-quotes/
+.env
+live-test/
+*.log
+.DS_Store

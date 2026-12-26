@@ -1,0 +1,96 @@
+{
+ "about": "A formal PDF with product codes, one written a little differently.",
+ "expect": [],
+ "optional": [],
+ "priced": {
+  "1": [
+   "LB-46F",
+   "4",
+   "116.00"
+  ],
+  "2": [
+   "SW-18C",
+   "8",
+   "99.20"
+  ],
+  "3": [
+   "TP-C2",
+   "40",
+   "82.00"
+  ],
+  "4": [
+   "SP-12",
+   "5",
+   "220.00"
+  ]
+ },
+ "total": "562.20",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "RFQ-55012",
+  "needed_by": "2027-01-08",
+  "currency": "USD",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "LB-46F Thermal labels 4 x 6 fanfold 4 stacks",
+    "code_written": "LB-46F",
+    "fit": "exact",
+    "product_code": "LB-46F",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "4",
+    "unit": "stacks",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "SW-18C Stretch wrap clear 18 in 8 rolls",
+    "code_written": "SW-18C",
+    "fit": "exact",
+    "product_code": "SW-18C",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "8",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "TPC2 Clear packing tape 2 in 40 rolls",
+    "code_written": "TPC2",
+    "fit": "exact",
+    "product_code": "TP-C2",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "40",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "SP-12 Poly strapping 1/2 in 5 coils",
+    "code_written": "SP-12",
+    "fit": "exact",
+    "product_code": "SP-12",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "5",
+    "unit": "coils",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Alan Reyes",
+   "company": "Northgate Fulfillment LLC",
+   "email": "a.reyes@northgatefulfillment.example",
+   "phone": "+1 555 010 7781",
+   "delivery_address": "2200 Commerce Way, Tacoma, WA 98421",
+   "country": "US"
+  }
+ }
+}

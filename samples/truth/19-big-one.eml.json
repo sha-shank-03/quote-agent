@@ -1,0 +1,49 @@
+{
+ "about": "Worth more than the approval limit.",
+ "expect": [
+  "over_limit"
+ ],
+ "optional": [
+  "also_asked"
+ ],
+ "priced": {
+  "1": [
+   "BX-242424D",
+   "2500",
+   "16000.00"
+  ]
+ },
+ "total": "16000.00",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "2,500 of the 24x24x24 double wall boxes",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "BX-242424D",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "2500",
+    "unit": "boxes",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Derek Vaughn",
+   "company": "Vaughn Moving & Storage",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

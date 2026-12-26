@@ -1,0 +1,44 @@
+{
+ "about": "Didn't say nitrile or latex. It must be asked, not guessed.",
+ "expect": [
+  "which_one"
+ ],
+ "optional": [],
+ "priced": {},
+ "total": "0",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "20 boxes of medium gloves",
+    "code_written": "",
+    "fit": "choice",
+    "product_code": "",
+    "other_codes": [
+     "GL-NM",
+     "GL-LM"
+    ],
+    "differs": [],
+    "quantity": "20",
+    "unit": "boxes",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Tom",
+   "company": "Okafor Auto Detail",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

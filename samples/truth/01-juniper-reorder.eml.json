@@ -1,0 +1,79 @@
+{
+ "about": "A regular customer, everything clear. Their 8% is taken off.",
+ "expect": [],
+ "optional": [],
+ "priced": {
+  "1": [
+   "BX-16128",
+   "500",
+   "570.00"
+  ],
+  "2": [
+   "TP-C2",
+   "36",
+   "68.04"
+  ],
+  "3": [
+   "LB-46R",
+   "12",
+   "83.88"
+  ]
+ },
+ "total": "766.92",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "500 shipping boxes, 16 x 12 x 8\"",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "BX-16128",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "500",
+    "unit": "boxes",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "36 rolls of clear packing tape, 2 inch",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "TP-C2",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "36",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "12 rolls of 4 x 6 thermal shipping labels",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "LB-46R",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "12",
+    "unit": "rolls",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Mara Lindqvist",
+   "company": "Juniper & Fig",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

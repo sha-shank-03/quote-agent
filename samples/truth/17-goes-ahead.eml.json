@@ -1,0 +1,31 @@
+{
+ "about": "Not a price request: they are accepting a quote.",
+ "expect": [
+  "not_a_request",
+  "nothing_asked"
+ ],
+ "optional": [
+  "also_asked"
+ ],
+ "priced": {},
+ "total": "0",
+ "reading": {
+  "kind": "order",
+  "language": "en",
+  "reference": "Q-2033",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [],
+  "customer": {
+   "name": "Colin",
+   "company": "",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "about": "A folder with an email and a Word list, from a customer known by their full address.",
+ "expect": [
+  "also_asked"
+ ],
+ "optional": [],
+ "priced": {
+  "1": [
+   "GP-32",
+   "108",
+   "179.28"
+  ],
+  "2": [
+   "EN-INS",
+   "50",
+   "185.50"
+  ]
+ },
+ "total": "409.78",
+ "reading": {
+  "kind": "price_request",
+  "language": "en",
+  "reference": "",
+  "needed_by": "",
+  "currency": "",
+  "also_asked": [
+   {
+    "about": "discount",
+    "words": "Do you have a special price for charities?"
+   }
+  ],
+  "unclear": [],
+  "text_aimed_at_software": [],
+  "lines": [
+   {
+    "asked": "Gel ice packs, 32 oz 108",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "GP-32",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "108",
+    "unit": "",
+    "counts": "units",
+    "details": []
+   },
+   {
+    "asked": "Insulated liners for 12 x 10 x 9 boxes 50",
+    "code_written": "",
+    "fit": "exact",
+    "product_code": "EN-INS",
+    "other_codes": [],
+    "differs": [],
+    "quantity": "50",
+    "unit": "",
+    "counts": "units",
+    "details": []
+   }
+  ],
+  "customer": {
+   "name": "Joan Ellery",
+   "company": "Millbrook Community Pantry",
+   "email": "",
+   "phone": "",
+   "delivery_address": "",
+   "country": ""
+  }
+ }
+}

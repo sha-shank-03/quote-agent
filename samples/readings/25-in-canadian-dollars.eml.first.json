@@ -1,0 +1,32 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Marc Tremblay",
+  "company": "Tremblay Bois",
+  "email": "marc@tremblaybois.example",
+  "phone": "",
+  "delivery_address": "Montreal, Quebec, Canada",
+  "country": "CA"
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "CAD",
+ "lines": [
+  {
+   "asked": "1 strapping kit with the tool, 1/2 inch",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "SP-KIT",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "1",
+   "unit": "kit",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [],
+ "unclear": [],
+ "text_aimed_at_software": []
+}

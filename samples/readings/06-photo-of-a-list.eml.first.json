@@ -1,0 +1,73 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Bea Holloway",
+  "company": "Holloway Gifts",
+  "email": "bea@hollowaygifts.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "Black markers 24",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "MK-BLK",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "24",
+   "unit": "",
+   "counts": "units",
+   "details": []
+  },
+  {
+   "asked": "Bubble wrap, BIG bubbles 4 rolls",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "BW-012",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "4",
+   "unit": "rolls",
+   "counts": "units",
+   "details": []
+  },
+  {
+   "asked": "Zip bags 6x8 thin ones (2 mil) 2 cases",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "ZB-68",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "2",
+   "unit": "cases",
+   "counts": "units",
+   "details": []
+  },
+  {
+   "asked": "FRAGILE tape rolls",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "TP-F2",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "",
+   "unit": "rolls",
+   "counts": "units",
+   "details": []
+  }
+ ],
+ "also_asked": [],
+ "unclear": [
+  {
+   "field": "lines[3].quantity",
+   "why": "The number of rolls of FRAGILE tape is covered by a dark stain in the photo."
+  }
+ ],
+ "text_aimed_at_software": []
+}

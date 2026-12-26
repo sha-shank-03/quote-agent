@@ -1,0 +1,44 @@
+{
+ "kind": "price_request",
+ "language": "en",
+ "customer": {
+  "name": "Priya Raman",
+  "company": "Harbor Vet Clinic",
+  "email": "priya.raman@harborvet.example",
+  "phone": "",
+  "delivery_address": "",
+  "country": ""
+ },
+ "reference": "",
+ "needed_by": "",
+ "currency": "",
+ "lines": [
+  {
+   "asked": "3 cases of nitrile gloves in medium, Powder free",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "GL-NM",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "3",
+   "unit": "cases",
+   "counts": "packs",
+   "details": []
+  },
+  {
+   "asked": "250 single nitrile gloves in large, Powder free",
+   "code_written": "",
+   "fit": "exact",
+   "product_code": "GL-NL",
+   "other_codes": [],
+   "differs": [],
+   "quantity": "250",
+   "unit": "single gloves",
+   "counts": "contents",
+   "details": []
+  }
+ ],
+ "also_asked": [],
+ "unclear": [],
+ "text_aimed_at_software": []
+}
