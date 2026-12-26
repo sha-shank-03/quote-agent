@@ -11,7 +11,7 @@ const page = (name: string) => readFileSync(new URL(`./page/${name}`, import.met
 const JS = "text/javascript; charset=utf-8", CSS = "text/css; charset=utf-8", FONT = "font/woff2";
 const STATIC: Record<string, [string, string]> = {
   "/": ["index.html", "text/html; charset=utf-8"], "/app.js": ["app.js", JS], "/kit.js": ["kit.js", JS], "/theme.css": ["theme.css", CSS], "/style.css": ["style.css", CSS],
-  "/fonts/archivo-latin.woff2": ["fonts/archivo-latin.woff2", FONT], "/fonts/archivo-latin-ext.woff2": ["fonts/archivo-latin-ext.woff2", FONT],
+  "/fonts/inter-latin.woff2": ["fonts/inter-latin.woff2", FONT], "/fonts/inter-latin-ext.woff2": ["fonts/inter-latin-ext.woff2", FONT],
 };
 const SAFE = {
   "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'",

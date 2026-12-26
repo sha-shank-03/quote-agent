@@ -1,9 +1,9 @@
 // The quote page. Everything from a request is shown as text, never as HTML.
-import { $, bare, call, cash, day, drawKey, drawPile, el, fit, isLong, keepPlace, letItLand, listBack, listKeys, moment, plural, readable, sheet, stamp, startAtTop, tell } from "/kit.js";
+import { $, arrive, badge, bare, call, cash, day, drawStates, el, fit, isLong, keepPlace, letItLand, listBack, listKeys, mark, moment, nothing, readable, roll, startAtTop, tell } from "/kit.js";
 
 const writer = (by) => (/^claude/i.test(by) ? "Claude" : by);
 
-let state = null, open = null, editing = null, busy = false, part = 0, draft = null, typedReason = "", landed = null;
+let state = null, open = null, editing = null, busy = false, part = 0, draft = null, typedReason = "", landed = null, only = "";
 
 /** Runs one action at a time. If it fails, what was typed stays on the screen, unless `reset` puts the saved values back. */
 async function attempt(work, reset = false) {
@@ -39,11 +39,12 @@ const pick = (id) => attempt(async () => { if (id !== open?.id) keepReply(); awa
 
 function drawTop() {
   const s = state.summary;
-  $("headline").textContent = s.waiting ? `${plural(s.waiting, "quote")} waiting for you` : s.requests ? "Every request has been answered" : "No requests yet";
+  if (s.waiting) roll($("number"), s.waiting); else $("number").replaceChildren();
+  $("headline").textContent = s.waiting ? ` ${s.waiting === 1 ? "quote" : "quotes"} waiting for you` : s.requests ? "Every request has been answered" : "No requests yet";
   $("worth").textContent = s.waiting ? `Worth ${readable(s.waiting_worth, currencies())} so far. ${s.clean ? `${s.clean} ${s.clean === 1 ? "has" : "have"} nothing to check.` : ""}` : s.requests ? `Approved: ${readable(s.ready_worth, currencies())}` : "Add some customer requests and read them, then reload this page.";
   const kinds = state.requests.map(kindOf), count = (kind) => kinds.filter((k) => k === kind).length;
-  drawPile($("pile"), state.requests.map((r, i) => ({ id: r.id, kind: kinds[i], title: `${r.who}${r.priced ? `, ${cash(r.total, r.currency)}` : ""}` })).sort((a, b) => a.id - b.id), open?.id, pick);
-  drawKey($("key"), [["stop", count("stop"), "to stop"], ["check", count("check"), "to check"], ["clean", count("clean"), "ready for your yes"], ["done", count("done"), "approved"], ["no", count("no"), "declined"]]);
+  if (only && !count(only)) only = "";
+  drawStates($("states"), [["stop", count("stop"), "to stop"], ["check", count("check"), "to check"], ["clean", count("clean"), "ready for your yes"], ["done", count("done"), "approved"], ["no", count("no"), "declined"]], only, (kind) => { only = kind; drawTop(); drawList(); });
   document.title = s.waiting ? `(${s.waiting}) Quotes to review` : "Quotes to review";
 }
 
@@ -52,14 +53,14 @@ const found = (r) => { const words = $("find").value.trim().toLowerCase(); retur
 function drawList() {
   const waiting = (r) => r.status === "waiting";
   const groups = [["Stop", (r) => waiting(r) && r.stops], ["Check", (r) => waiting(r) && !r.stops && r.checks], ["Ready for your yes", (r) => waiting(r) && !r.stops && !r.checks], ["Approved", (r) => r.status === "ready"], ["Declined", (r) => r.status === "declined"]];
-  const shown = state.requests.filter(found);
+  const shown = state.requests.filter((r) => found(r) && (!only || kindOf(r) === only));
   const rows = groups.flatMap(([title, belongs]) => {
     const list = shown.filter(belongs).sort(byUrgency);
     if (!list.length) return [];
     return [el("h2", {}, title, el("span", { textContent: list.length })), ...list.map((r) => {
       const more = r.stops + r.checks - 1;
       const sum = r.priced ? cash(r.total, r.currency) : "";
-      const item = el("button", { className: `item${isLong(sum) ? " long" : ""}`, onclick: () => pick(r.id) }, sheet(kindOf(r)),
+      const item = el("button", { className: `item${isLong(sum) ? " long" : ""}`, onclick: () => pick(r.id) }, mark(kindOf(r)),
         el("strong", { textContent: r.who }), el("span", { className: "sum", textContent: sum }),
         el("span", { className: "why", textContent: waiting(r) && !r.clean ? `${r.first}${more > 0 ? `, and ${more} more` : ""}` : [r.number, r.subject].filter(Boolean).join(", ") }));
       item.dataset.id = r.id;
@@ -67,14 +68,14 @@ function drawList() {
       return item;
     })];
   });
-  keepPlace($("list"), () => $("items").replaceChildren(...(rows.length ? rows : [el("p", { className: "none", textContent: state.requests.length ? "No request matches that." : "Requests you read will be listed here." })])));
+  keepPlace($("list"), () => $("items").replaceChildren(...(rows.length ? rows : [nothing(state.requests.length ? `No request ${only ? "in this group " : ""}matches that.` : "Requests you read will be listed here.", only, () => { only = ""; drawTop(); drawList(); })])));
 }
 
-/** The decision, stamped on what the customer sent. */
-function drawStamp() {
+/** The decision, shown on what the customer sent. */
+function drawBadge() {
   const sent = $("request").querySelector(".sent"), d = open?.decision;
-  sent?.querySelector(".stamp")?.remove();
-  if (sent && d) sent.append(stamp(d.decision === "approve" ? "Approved" : "Declined", d.person, d.at, { no: d.decision !== "approve", fresh: landed === open.id }));
+  sent?.querySelector(".badge")?.remove();
+  if (sent && d) sent.append(badge(d.decision === "approve" ? "Approved" : "Declined", d.person, d.at, { no: d.decision !== "approve", fresh: landed === open.id }));
   landed = null;
 }
 
@@ -82,7 +83,7 @@ function drawRequest() {
   const box = $("request");
   if (!open) return box.replaceChildren(state.requests.length ? el("p", { className: "empty", textContent: "Choose a request to see it here." }) : el("p", { className: "empty" }, el("b", { textContent: "No requests yet" }), "Add customer emails, photos or files to your requests folder, read them, then reload this page."));
   const mark = `${open.id}/${part}`;
-  if (box.dataset.shown === mark) return drawStamp();
+  if (box.dataset.shown === mark) return drawBadge();
   box.dataset.shown = mark;
   const { parts } = open.opened, now = parts[part], src = `/api/requests/${open.id}/part/${part}`;
   const tabs = parts.length > 1 ? el("div", { className: "tabs" }, parts.map((p, i) => { const b = el("button", { textContent: i === 0 && /\.eml$/i.test(p.name) ? "Email" : p.name, onclick: () => { part = i; drawRequest(); $("request").querySelectorAll(".tabs button")[i]?.focus(); } }); b.setAttribute("aria-pressed", String(i === part)); return b; })) : null;
@@ -101,8 +102,8 @@ function drawRequest() {
     }
     view = letter;
   } else view = now.type === "application/pdf" ? el("iframe", { src: `${src}#toolbar=0&navpanes=0&view=FitH`, title: now.name }) : el("img", { src, alt: `Picture of ${now.name}` });
-  box.replaceChildren(...[tabs, el("div", { className: "sent" }, el("div", { className: "holder" }, view))].filter(Boolean));
-  drawStamp();
+  box.replaceChildren(...[tabs, el("div", { className: "sent arrive" }, el("div", { className: "holder" }, view))].filter(Boolean));
+  drawBadge();
 }
 
 const finding = (f) => el("div", { className: `slip ${f.level}` }, el("b", { textContent: f.title }), el("span", { textContent: readable(f.detail, currencies()) }));
@@ -238,10 +239,16 @@ function drawQuote() {
   box.dataset.shown = open.id;
 }
 
-function draw() { if (!state) return; drawTop(); drawList(); drawRequest(); drawQuote(); startAtTop(open?.id, $("quote")); }
+function draw() {
+  if (!state) return;
+  const opened = open && $("quote").dataset.shown !== String(open.id);
+  if (opened && only && kindOf(state.requests.find((x) => x.id === open.id)) !== only) only = ""; // The list never hides what you just opened.
+  drawTop(); drawList(); drawRequest(); drawQuote();
+  if (opened) arrive($("quote").firstChild);
+  startAtTop(open?.id, $("quote"));
+}
 
 listKeys($("list"), () => editing !== null);
-window.addEventListener("resize", () => { if (state) drawTop(); });
 listBack(drawTop);
 $("find").addEventListener("input", drawList);
 $("person").value = localStorage.getItem("person") ?? "";

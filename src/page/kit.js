@@ -1,11 +1,9 @@
 // Small parts shared by the review pages of invoice-agent and quote-agent. Keep the two copies the same.
 // Everything from a bill or a request is shown as text, never as HTML.
 const SVG = "http://www.w3.org/2000/svg";
-const LARGEST_PILE = 70;
-const SLIMMEST_SHEET = 11;
 const LONG_AMOUNT = 13;
 const TOAST_MS = 6000;
-const STAMP_MS = 750;
+const BADGE_MS = 900;
 
 export const $ = (id) => document.getElementById(id);
 export const el = (tag, props = {}, ...children) => {
@@ -43,43 +41,52 @@ export const isLong = (amount) => amount.length > LONG_AMOUNT;
 /** When something happened, in the reader's own time. */
 export const moment = (text) => { const at = new Date(text); return Number.isNaN(at.getTime()) ? text : at.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
 
-const MARKS = { stop: "M8 7.5v5M8 15.6v.1", check: "M6 9.2a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.2M8 15.6v.1", clean: "", done: "M5 11.6l2.2 2.3 3.9-4.6", no: "M5.6 9.2l4.8 4.8M10.4 9.2l-4.8 4.8" };
-/** One sheet of paper: stop, check, clean, done or no. */
-export function sheet(kind) {
-  const part = (name, d) => { const p = document.createElementNS(SVG, "path"); p.setAttribute("class", name); p.setAttribute("d", d); return p; };
-  const svg = document.createElementNS(SVG, "svg");
-  svg.setAttribute("viewBox", "0 0 16 20");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("class", `sheet ${kind}`);
-  svg.append(part("page", "M1 1h10l4 4v14H1z"), part("fold", "M11 1v4h4z"), part("mark", MARKS[kind]));
+const MARKS = { stop: "M12 7v6M12 16.6v.1", check: "M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6M12 16.8v.1", clean: "", done: "M7.6 12.4l3 3 5.8-6.4", no: "M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" };
+const shape = (tag, attributes) => { const node = document.createElementNS(SVG, tag); for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value); return node; };
+/** One state as a small round mark: stop, check, clean, done or no. */
+export function mark(kind) {
+  const svg = shape("svg", { viewBox: "0 0 24 24", class: `mark ${kind}`, "aria-hidden": "true" });
+  svg.append(shape("circle", { cx: 12, cy: 12, r: 11 }), shape("path", { d: MARKS[kind] }));
   return svg;
 }
 
-/** Every item as one sheet, always in the same place, so you can watch the pile change colour. A shortcut for the mouse: the list does the same for the keyboard. */
-export function drawPile(box, items, current, open) {
-  box.setAttribute("aria-hidden", "true");
-  if (items.length > LARGEST_PILE || items.length * SLIMMEST_SHEET > box.clientWidth) {
-    const kinds = ["stop", "check", "clean", "done", "no"].map((kind) => [kind, items.filter((i) => i.kind === kind).length]).filter(([, n]) => n);
-    return box.replaceChildren(...kinds.map(([kind, n]) => { const bar = el("span", { className: `bar ${kind}` }); bar.style.flexGrow = n; return bar; }));
+/** Shows a whole number whose digits roll to the new value. A screen reader gets the plain number. */
+export function roll(box, number) {
+  const text = String(number);
+  let digits = box.querySelector(".roll");
+  if (digits?.childElementCount !== text.length) {
+    digits = el("span", { className: "roll" }, [...text].map(() => el("span", { className: "digit" }, el("span", {}, Array.from({ length: 10 }, (_, d) => el("i", { textContent: d }))))));
+    digits.setAttribute("aria-hidden", "true");
+    box.replaceChildren(el("span", { className: "sr-only" }), digits);
+    digits.getBoundingClientRect(); // The digits start at 0, so the first number rolls in too.
   }
-  const before = new Map([...box.children].map((node) => [node.dataset.id, node]));
-  box.replaceChildren(...items.map((item) => {
-    const node = before.get(String(item.id)) ?? el("button", { type: "button", tabIndex: -1 }, sheet(item.kind));
-    node.dataset.id = item.id;
-    node.title = item.title;
-    node.onclick = () => open(item.id);
-    node.setAttribute("aria-current", String(item.id === current));
-    const icon = node.firstChild;
-    icon.setAttribute("class", `sheet ${item.kind}`);
-    icon.lastChild.setAttribute("d", MARKS[item.kind]);
-    return node;
-  }));
+  box.firstChild.textContent = text;
+  [...text].forEach((d, i) => { digits.children[i].firstChild.style.transform = `translateY(${-10 * d}%)`; });
 }
-export const drawKey = (box, counts) => box.replaceChildren(...counts.filter(([, n]) => n).map(([kind, n, label]) => el("li", {}, sheet(kind), `${n} ${label}`)));
 
-export const stamp = (word, by, at, { no = false, fresh = false } = {}) => el("div", { className: `stamp${no ? " no" : ""}${fresh ? " fresh" : ""}` }, el("strong", { textContent: word }), el("span", { textContent: `${by}, ${day(at)}` }));
-/** Long enough to see the stamp land, short enough not to slow anyone down. */
-export const letItLand = () => new Promise((done) => { setTimeout(done, calm() ? 0 : STAMP_MS); });
+/** How many are in each state. Pressing one shows only those in the list, and pressing it again shows them all. */
+export function drawStates(box, counts, chosen, choose) {
+  const before = new Map([...box.children].map((node) => [node.dataset.kind, node]));
+  box.classList.toggle("chosen", Boolean(chosen));
+  const nodes = counts.filter(([, n]) => n).map(([kind, n, label]) => {
+    const node = before.get(kind) ?? el("button", { type: "button", className: kind }, mark(kind), el("b"), el("span"));
+    node.dataset.kind = kind;
+    node.style.setProperty("--n", n);
+    node.children[1].textContent = n;
+    node.children[2].textContent = label;
+    node.onclick = () => choose(chosen === kind ? "" : kind);
+    node.setAttribute("aria-pressed", String(chosen === kind));
+    return node;
+  });
+  if (nodes.length !== box.childElementCount || nodes.some((node, i) => node !== box.children[i])) box.replaceChildren(...nodes);
+}
+
+/** Plays the entrance again, for something that was just opened. */
+export const arrive = (...nodes) => nodes.forEach((node) => { node.classList.remove("arrive"); node.getBoundingClientRect(); node.classList.add("arrive"); });
+
+export const badge = (word, by, at, { no = false, fresh = false } = {}) => el("div", { className: `badge${no ? " no" : ""}${fresh ? " fresh" : ""}` }, mark(no ? "no" : "done"), el("div", {}, el("strong", { textContent: word }), el("span", { textContent: `${by}, ${day(at)}` })));
+/** Long enough to see the badge land, short enough not to slow anyone down. */
+export const letItLand = () => new Promise((done) => { setTimeout(done, calm() ? 0 : BADGE_MS); });
 
 let hide = 0;
 /** Errors and longer messages stay until they are closed. */
@@ -114,6 +121,11 @@ export function listBack(close) {
   $("back").onclick = () => { $("desk").classList.remove("open"); close(); $("list").querySelector('.item[aria-current="true"]')?.scrollIntoView({ block: "center" }); };
 }
 
+/** Where one step leads, or -1 at either end. An open item that isn't in the list (it may be filtered out) starts at the nearest end. */
+export const stepFrom = (count, at, step) => {
+  const next = at < 0 && step < 0 ? count - 1 : at + step;
+  return next >= 0 && next < count ? next : -1;
+};
 /** J and K step through the list, unless that would throw away a half-filled form. The up and down arrows do too while the list has focus. */
 export function listKeys(list, isEditing) {
   document.addEventListener("keydown", (e) => {
@@ -122,13 +134,15 @@ export function listKeys(list, isEditing) {
     const step = e.key === "j" || (inList && e.key === "ArrowDown") ? 1 : e.key === "k" || (inList && e.key === "ArrowUp") ? -1 : 0;
     if (!step) return;
     const items = [...list.querySelectorAll(".item")];
-    const next = items[items.findIndex((i) => i.getAttribute("aria-current") === "true") + step];
+    const next = items[stepFrom(items.length, items.findIndex((i) => i.getAttribute("aria-current") === "true"), step)];
     if (!next) return;
     e.preventDefault();
     next.focus({ preventScroll: true });
     next.click();
   });
 }
+/** Nothing to list: nothing yet, or nothing that matches. A search inside one state offers to look in all of them. */
+export const nothing = (text, filtered, showAll) => el("p", { className: "none" }, text, filtered ? el("button", { type: "button", className: "plain", textContent: "Look in all of them", onclick: showAll }) : null);
 /** Drawing the list again must not lose the keyboard's place or the scroll position. */
 export function keepPlace(list, draw) {
   const id = document.activeElement?.closest?.(".item")?.dataset.id, top = list.scrollTop;

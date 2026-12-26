@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 const kit = new URL("../src/page/kit.js", import.meta.url).href;
-const { readable } = (await import(kit)) as { readable: (text: string, currencies: string[]) => string };
+const { readable, stepFrom } = (await import(kit)) as { readable: (text: string, currencies: string[]) => string; stepFrom: (count: number, at: number, step: 1 | -1) => number };
 
 test("amounts in the page's own currencies and plain dates become easier to read", () => {
   assert.equal(readable("Already billed GBP 1,100.00 on 2026-11-28.", ["GBP"]), "Already billed £1,100.00 on 28 Nov 2026.");
@@ -12,4 +12,10 @@ test("amounts in the page's own currencies and plain dates become easier to read
 test("text that only looks like money or a date is shown exactly as written", () => {
   for (const text of ["PVC 40 mm pipe", "INV 1042", "LED 12 W", "SBI 00123456789", "GBP 00123456", "GBP 12-34-56", "PO-2026-01-05", "scan-2026-01-05.pdf", "2026-01-05.pdf", "USD 20.00"])
     assert.equal(readable(text, ["GBP"]), text);
+});
+
+test("stepping through the list stops at both ends, and starts at an end when the open item is not in the list", () => {
+  assert.deepEqual([stepFrom(3, 0, 1), stepFrom(3, 1, -1)], [1, 0]);
+  assert.deepEqual([stepFrom(3, 2, 1), stepFrom(3, 0, -1), stepFrom(0, -1, 1)], [-1, -1, -1]);
+  assert.deepEqual([stepFrom(3, -1, 1), stepFrom(3, -1, -1)], [0, 2]);
 });
