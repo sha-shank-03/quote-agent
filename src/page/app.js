@@ -1,9 +1,15 @@
 // The quote page. Everything from a request is shown as text, never as HTML.
-import { $, arrive, badge, bare, call, cash, day, drawStates, el, fit, isLong, keepPlace, letItLand, listBack, listKeys, mark, moment, nothing, readable, roll, startAtTop, tell } from "/kit.js";
+import { $, arrive, badge, bare, call, cash, day, drawStates, el, fit, isLong, keepPlace, letItLand, listBack, listKeys, mark, moment, mustLoad, nothing, readable, startAtTop, tell } from "./kit.js";
+import { coverWords } from "./beats.js";
+import { ALL, isFlagged, keepShown, matches, tidy } from "./filter.js";
+import { drawReasons, followView, goReview, reviewing } from "./home.js";
+import { startStory, tellStory } from "./story.js";
 
+const WIDE = 1040;
+const STATES = [["stop", "to stop"], ["check", "to check"], ["clean", "ready for your yes"], ["done", "approved"], ["no", "declined"]];
 const writer = (by) => (/^claude/i.test(by) ? "Claude" : by);
 
-let state = null, open = null, editing = null, busy = false, part = 0, draft = null, typedReason = "", landed = null, only = "";
+let state = null, open = null, editing = null, typing = {}, busy = false, part = 0, draft = null, typedReason = "", landed = null, filter = ALL, told = "";
 
 /** Runs one action at a time. If it fails, what was typed stays on the screen, unless `reset` puts the saved values back. */
 async function attempt(work, reset = false) {
@@ -28,47 +34,82 @@ const keepReply = () => { if (draft) throw new Error("You changed the reply. Sav
 const person = () => { const name = $("person").value.trim(); if (!name) { $("person").focus(); throw new Error("Enter your name at the top first, so the record shows who decided."); } return name; };
 const currencies = () => [...new Set([state.currency, ...state.requests.map((r) => r.currency)])];
 const refresh = async () => { state = await call("/api/requests"); $("products").replaceChildren(...state.products.map((p) => el("option", { value: p.code, label: `${p.name}${p.price ? `, ${bare(p.price, state.currency)} per ${p.unit}` : ""}` }))); };
-const take = (item) => { if (open?.id !== item.id) { part = 0; typedReason = ""; } open = item; editing = null; draft = null; };
+/** Opens the form for one item, or closes it. What is typed there is kept when the page is drawn again. */
+const edit = (id) => { editing = id; typing = {}; };
+const take = (item) => { if (open?.id !== item.id) { part = 0; typedReason = ""; } open = item; edit(null); draft = null; };
 const show = async (id) => take(await call(`/api/requests/${id}`));
 const act = (action, data) => call(`/api/requests/${open.id}/${action}`, { person: person(), review_hash: open.review_hash, ...data });
 /** Most serious first, in the same order as the list. */
 const urgency = (r) => (r.stops ? 0 : r.checks ? 1 : 2);
 const byUrgency = (a, b) => urgency(a) - urgency(b) || a.id - b.id;
 const kindOf = (r) => (r.status === "declined" ? "no" : r.status === "ready" ? "done" : r.stops ? "stop" : r.checks ? "check" : "clean");
-const pick = (id) => attempt(async () => { if (id !== open?.id) keepReply(); await show(id); $("desk").classList.add("open"); });
+/** A request as the list, the tiles and the search see it. */
+function row(r) {
+  const kind = kindOf(r), sum = r.priced ? cash(r.total, r.currency) : "";
+  return { id: r.id, kind, who: r.who, sum, why: isFlagged({ kind }) ? r.first : [r.number, r.subject].filter(Boolean).join(", "), text: `${r.who} ${r.subject} ${r.number ?? ""} ${r.total} ${sum} ${r.first}` };
+}
+const rows = () => [...state.requests].sort(byUrgency).map(row);
+const undecided = () => state.requests.filter((r) => r.status === "waiting").sort(byUrgency);
+const unsaved = () => editing !== null || draft !== null || typedReason.trim() !== "";
+
+function narrow(change) { filter = { ...filter, ...change }; $("find").value = filter.words; drawTop(); drawList(); }
+/** Whatever was left in the search box, the open request is in the list. */
+const keepListed = () => { filter = keepShown(filter, row(state.requests.find((r) => r.id === open.id))); $("find").value = filter.words; };
+const openDesk = () => { $("desk").classList.add("open"); goReview(); };
+const pick = (id) => attempt(async () => {
+  if (id !== open?.id && draft) { openDesk(); keepReply(); }
+  if (mustLoad(id, open, unsaved())) await show(id);
+  keepListed();
+  openDesk();
+});
+/** Opens the list with only the requests that were flagged for one reason. */
+const look = (reason) => attempt(async () => {
+  filter = { ...ALL, reason };
+  $("find").value = "";
+  $("desk").classList.remove("open");
+  const first = rows().find((r) => matches(r, filter));
+  if (window.innerWidth >= WIDE && !unsaved()) await show(first.id);
+  goReview();
+});
 
 function drawTop() {
   const s = state.summary;
-  if (s.waiting) roll($("number"), s.waiting); else $("number").replaceChildren();
-  $("headline").textContent = s.waiting ? ` ${s.waiting === 1 ? "quote" : "quotes"} waiting for you` : s.requests ? "Every request has been answered" : "No requests yet";
-  $("worth").textContent = s.waiting ? `Worth ${readable(s.waiting_worth, currencies())} so far. ${s.clean ? `${s.clean} ${s.clean === 1 ? "has" : "have"} nothing to check.` : ""}` : s.requests ? `Approved: ${readable(s.ready_worth, currencies())}` : "Add some customer requests and read them, then reload this page.";
-  const kinds = state.requests.map(kindOf), count = (kind) => kinds.filter((k) => k === kind).length;
-  if (only && !count(only)) only = "";
-  drawStates($("states"), [["stop", count("stop"), "to stop"], ["check", count("check"), "to check"], ["clean", count("clean"), "ready for your yes"], ["done", count("done"), "approved"], ["no", count("no"), "declined"]], only, (kind) => { only = kind; drawTop(); drawList(); });
+  filter = tidy(filter, rows());
+  $("left").textContent = coverWords(s).title;
+  $("reason").hidden = !filter.reason;
+  $("reason").textContent = `Only: ${filter.reason}`;
+  $("reason").setAttribute("aria-label", `Only requests with “${filter.reason}”. Show all of them again`);
+  drawStates($("states"), STATES.map(([kind, label]) => [kind, rows().filter((r) => r.kind === kind).length, label]), filter.kind, (kind) => narrow({ kind }));
   document.title = s.waiting ? `(${s.waiting}) Quotes to review` : "Quotes to review";
+  if (!reviewing()) drawHome();
+}
+/** The story starts again only when there is something new to tell. */
+async function drawHome() {
+  const next = undecided()[0], words = coverWords(state.summary), key = JSON.stringify([next, words]);
+  drawReasons(rows(), { one: "request", look });
+  if (key === told) return;
+  told = key;
+  try { tellStory({ ...words, summary: state.summary, next: next ? await call(`/api/requests/${next.id}`) : null, currencies: currencies() }); }
+  catch (error) { told = ""; tell(error.message, true); }
 }
 
-const found = (r) => { const words = $("find").value.trim().toLowerCase(); return !words || `${r.who} ${r.subject} ${r.number ?? ""} ${r.total} ${r.first}`.toLowerCase().includes(words); };
+const GROUPS = [["Stop", "stop"], ["Check", "check"], ["Ready for your yes", "clean"], ["Approved", "done"], ["Declined", "no"]];
 
+function listItem(r) {
+  const { kind, who, sum, why } = row(r), more = r.stops + r.checks - 1;
+  const item = el("button", { className: `item${isLong(sum) ? " long" : ""}`, onclick: () => pick(r.id) }, mark(kind), el("strong", { textContent: who }), el("span", { className: "sum", textContent: sum }),
+    el("span", { className: "why", textContent: isFlagged({ kind }) && more > 0 ? `${why}, and ${more} more` : why }));
+  item.dataset.id = r.id;
+  item.setAttribute("aria-current", String(open?.id === r.id));
+  return item;
+}
 function drawList() {
-  const waiting = (r) => r.status === "waiting";
-  const groups = [["Stop", (r) => waiting(r) && r.stops], ["Check", (r) => waiting(r) && !r.stops && r.checks], ["Ready for your yes", (r) => waiting(r) && !r.stops && !r.checks], ["Approved", (r) => r.status === "ready"], ["Declined", (r) => r.status === "declined"]];
-  const shown = state.requests.filter((r) => found(r) && (!only || kindOf(r) === only));
-  const rows = groups.flatMap(([title, belongs]) => {
-    const list = shown.filter(belongs).sort(byUrgency);
-    if (!list.length) return [];
-    return [el("h2", {}, title, el("span", { textContent: list.length })), ...list.map((r) => {
-      const more = r.stops + r.checks - 1;
-      const sum = r.priced ? cash(r.total, r.currency) : "";
-      const item = el("button", { className: `item${isLong(sum) ? " long" : ""}`, onclick: () => pick(r.id) }, mark(kindOf(r)),
-        el("strong", { textContent: r.who }), el("span", { className: "sum", textContent: sum }),
-        el("span", { className: "why", textContent: waiting(r) && !r.clean ? `${r.first}${more > 0 ? `, and ${more} more` : ""}` : [r.number, r.subject].filter(Boolean).join(", ") }));
-      item.dataset.id = r.id;
-      item.setAttribute("aria-current", String(open?.id === r.id));
-      return item;
-    })];
-  });
-  keepPlace($("list"), () => $("items").replaceChildren(...(rows.length ? rows : [nothing(state.requests.length ? `No request ${only ? "in this group " : ""}matches that.` : "Requests you read will be listed here.", only, () => { only = ""; drawTop(); drawList(); })])));
+  const shown = state.requests.filter((r) => matches(row(r), filter)).sort(byUrgency);
+  const groups = GROUPS.map(([title, kind]) => [title, shown.filter((r) => kindOf(r) === kind)]).filter(([, requests]) => requests.length);
+  const inPart = Boolean(filter.kind || filter.reason);
+  const items = groups.length ? groups.flatMap(([title, requests]) => [el("h2", {}, title, el("span", { textContent: requests.length })), ...requests.map(listItem)])
+    : [nothing(state.requests.length ? `No request ${inPart ? "in this group " : ""}matches that.` : "Requests you read will be listed here.", inPart, () => narrow({ kind: "", reason: "" }))];
+  keepPlace($("list"), () => $("items").replaceChildren(...items));
 }
 
 /** The decision, shown on what the customer sent. */
@@ -120,19 +161,19 @@ async function choose(change) {
 
 function lineForm(line) {
   const mine = open.choices.lines.find((c) => c.line === line.id);
-  const field = (label, name, value, props = {}) => el("label", { textContent: label }, el("input", { name, value: value ?? "", autocomplete: "off", ...props }));
+  const field = (label, name, value, props = {}) => el("label", { textContent: label }, el("input", { name, value: typing[name] ?? value ?? "", autocomplete: "off", ...props }));
   const code = field("Product code", "code", mine?.code ?? line.code);
   code.querySelector("input").setAttribute("list", "products");
   const counted = line.quantity ? "" : open.reading.lines[Number(line.id) - 1]?.quantity;
   const price = open.choices.lines.find((c) => c.line === line.id)?.price ?? "";
-  const form = el("form", { className: "edit", onsubmit: (e) => {
+  const form = el("form", { className: "edit", oninput: () => { typing = Object.fromEntries(new FormData(form)); }, onsubmit: (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form));
     attempt(() => choose({ line: { line: line.id, code: d.code.trim(), description: d.description.trim(), quantity: d.quantity.trim(), unit: "", price: d.price.trim(), left_out: false } }));
   } },
     el("div", { className: "pair" }, code, field("Or something not in the list", "description", mine?.description)),
     el("div", { className: "pair" }, field("Quantity", "quantity", line.quantity, { inputMode: "decimal", placeholder: counted ? `As they asked: ${counted}` : "" }), field("Price each", "price", price, { inputMode: "decimal", placeholder: "From your price list" })),
-    el("div", { className: "actions" }, el("button", { type: "submit", className: "yes", textContent: "Save item" }), el("button", { type: "button", textContent: "Cancel", onclick: () => { editing = null; draw(); } }),
+    el("div", { className: "actions" }, el("button", { type: "submit", className: "yes", textContent: "Save item" }), el("button", { type: "button", textContent: "Cancel", onclick: () => { edit(null); draw(); } }),
       !line.id.startsWith("+") && line.state !== "left_out" ? el("button", { type: "button", className: "plain", textContent: "Leave it out", onclick: () => attempt(() => choose({ line: { line: line.id, code: "", description: "", quantity: "", unit: "", price: "", left_out: true } })) }) : null,
       mine ? el("button", { type: "button", className: "plain", textContent: line.id.startsWith("+") ? "Remove" : "Undo my change", onclick: () => attempt(() => choose({ forget: line.id })) }) : null));
   return form;
@@ -147,7 +188,7 @@ function drawLine(line) {
   if (line.asked) box.append(el("p", { className: "asked", textContent: line.asked }));
   if (editing === line.id) { box.append(lineForm(line)); return box; }
   const label = line.state === "left_out" ? "Left out of the quote" : line.name || (flags.some((f) => f.blocks) ? "Needs a price from you" : "Asking the customer");
-  const change = waiting ? el("button", { className: "plain", textContent: "Change", onclick: () => { editing = line.id; draw(); } }) : null;
+  const change = waiting ? el("button", { className: "plain", textContent: "Change", onclick: () => { edit(line.id); draw(); } }) : null;
   change?.setAttribute("aria-label", `Change item ${line.id}`);
   box.append(el("div", { className: "row" },
     el("div", {}, el("b", { textContent: label }), el("small", {}, [line.code, line.how, line.by_person && line.state === "priced" ? "changed by hand" : ""].filter(Boolean).map((text) => el("span", { textContent: text })), change)),
@@ -230,7 +271,7 @@ function drawQuote() {
     waiting && state.customers.length ? el("label", { className: "known" }, "Prices for", pick, customer.discount_percent !== "0" ? el("span", { textContent: `${customer.discount_percent}% off` }) : null) : null,
     el("div", { className: "slips" }, quote.findings.filter((f) => !f.line).map(finding)),
     lines,
-    waiting && editing !== extra ? el("button", { className: "plain", textContent: "Add an item", onclick: () => { editing = extra; draw(); } }) : null,
+    waiting && editing !== extra ? el("button", { className: "plain", textContent: "Add an item", onclick: () => { edit(extra); draw(); } }) : null,
     quote.lines.some((l) => l.state === "priced") ? totals() : null,
     reply(),
     el("details", { className: "log" }, el("summary", { textContent: "What happened so far" }), el("ul", {}, open.log.map((l) => el("li", {}, el("time", { dateTime: l.at, textContent: moment(l.at) }), el("span", { textContent: `${l.event} ${l.detail}` }))))),
@@ -242,19 +283,22 @@ function drawQuote() {
 function draw() {
   if (!state) return;
   const opened = open && $("quote").dataset.shown !== String(open.id);
-  if (opened && only && kindOf(state.requests.find((x) => x.id === open.id)) !== only) only = ""; // The list never hides what you just opened.
+  if (opened) keepListed();
   drawTop(); drawList(); drawRequest(); drawQuote();
   if (opened) arrive($("quote").firstChild);
   startAtTop(open?.id, $("quote"));
 }
 
-listKeys($("list"), () => editing !== null);
+startStory({ openRequest: pick });
+followView({ item: "quote", skipTo: "Skip to the open quote", changed: () => { if (state) drawTop(); } });
+listKeys($("list"), () => editing !== null || !reviewing());
 listBack(drawTop);
-$("find").addEventListener("input", drawList);
+$("find").addEventListener("input", () => narrow({ words: $("find").value }));
+$("reason").onclick = () => { narrow({ reason: "" }); $("find").focus(); };
 $("person").value = localStorage.getItem("person") ?? "";
 $("person").addEventListener("change", () => localStorage.setItem("person", $("person").value.trim()));
 attempt(async () => {
   await refresh();
-  const first = state.requests.filter((r) => r.status === "waiting").sort(byUrgency)[0];
-  if (first && window.innerWidth >= 1040) await show(first.id);
+  const first = undecided()[0];
+  if (first && window.innerWidth >= WIDE) await show(first.id);
 });

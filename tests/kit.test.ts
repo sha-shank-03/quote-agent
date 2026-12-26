@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 const kit = new URL("../src/page/kit.js", import.meta.url).href;
-const { readable, stepFrom } = (await import(kit)) as { readable: (text: string, currencies: string[]) => string; stepFrom: (count: number, at: number, step: 1 | -1) => number };
+const { mustLoad, readable, stepFrom } = (await import(kit)) as { mustLoad: (id: number, open: { id: number } | null, unsaved: boolean) => boolean; readable: (text: string, currencies: string[]) => string; stepFrom: (count: number, at: number, step: 1 | -1) => number };
 
 test("amounts in the page's own currencies and plain dates become easier to read", () => {
   assert.equal(readable("Already billed GBP 1,100.00 on 2026-11-28.", ["GBP"]), "Already billed £1,100.00 on 28 Nov 2026.");
@@ -18,4 +18,9 @@ test("stepping through the list stops at both ends, and starts at an end when th
   assert.deepEqual([stepFrom(3, 0, 1), stepFrom(3, 1, -1)], [1, 0]);
   assert.deepEqual([stepFrom(3, 2, 1), stepFrom(3, 0, -1), stepFrom(0, -1, 1)], [-1, -1, -1]);
   assert.deepEqual([stepFrom(3, -1, 1), stepFrom(3, -1, -1)], [0, 2]);
+});
+
+test("opening the item that is already open keeps what was typed there", () => {
+  assert.equal(mustLoad(4, { id: 4 }, true), false);
+  assert.deepEqual([mustLoad(4, { id: 4 }, false), mustLoad(5, { id: 4 }, true), mustLoad(4, null, false)], [true, true, true]);
 });

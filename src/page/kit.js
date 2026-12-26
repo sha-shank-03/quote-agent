@@ -1,4 +1,4 @@
-// Small parts shared by the review pages of invoice-agent and quote-agent. Keep the two copies the same.
+// Small parts used all over the page.
 // Everything from a bill or a request is shown as text, never as HTML.
 const SVG = "http://www.w3.org/2000/svg";
 const LONG_AMOUNT = 13;
@@ -13,6 +13,8 @@ export const el = (tag, props = {}, ...children) => {
 };
 export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Whether this browser can draw in 3D. The one it tries is let go again, because a page may only have a few. */
+export const has3d = () => { const gl = document.createElement("canvas").getContext("webgl2"); gl?.getExtension("WEBGL_lose_context")?.loseContext(); return Boolean(gl); };
 
 const styleOf = (currency) => { try { return new Intl.NumberFormat("en", { style: "currency", currency }); } catch { return null; } };
 /** Amounts arrive as exact text, so they are never turned into numbers here. */
@@ -42,7 +44,7 @@ export const isLong = (amount) => amount.length > LONG_AMOUNT;
 export const moment = (text) => { const at = new Date(text); return Number.isNaN(at.getTime()) ? text : at.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
 
 const MARKS = { stop: "M12 7v6M12 16.6v.1", check: "M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6M12 16.8v.1", clean: "", done: "M7.6 12.4l3 3 5.8-6.4", no: "M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" };
-const shape = (tag, attributes) => { const node = document.createElementNS(SVG, tag); for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value); return node; };
+export const shape = (tag, attributes, children = []) => { const node = document.createElementNS(SVG, tag); for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value); node.append(...children); return node; };
 /** One state as a small round mark: stop, check, clean, done or no. */
 export function mark(kind) {
   const svg = shape("svg", { viewBox: "0 0 24 24", class: `mark ${kind}`, "aria-hidden": "true" });
@@ -50,32 +52,18 @@ export function mark(kind) {
   return svg;
 }
 
-/** Shows a whole number whose digits roll to the new value. A screen reader gets the plain number. */
-export function roll(box, number) {
-  const text = String(number);
-  let digits = box.querySelector(".roll");
-  if (digits?.childElementCount !== text.length) {
-    digits = el("span", { className: "roll" }, [...text].map(() => el("span", { className: "digit" }, el("span", {}, Array.from({ length: 10 }, (_, d) => el("i", { textContent: d }))))));
-    digits.setAttribute("aria-hidden", "true");
-    box.replaceChildren(el("span", { className: "sr-only" }), digits);
-    digits.getBoundingClientRect(); // The digits start at 0, so the first number rolls in too.
-  }
-  box.firstChild.textContent = text;
-  [...text].forEach((d, i) => { digits.children[i].firstChild.style.transform = `translateY(${-10 * d}%)`; });
-}
-
-/** How many are in each state. Pressing one shows only those in the list, and pressing it again shows them all. */
+/** How many are in each state, as tabs that choose what the list shows. */
 export function drawStates(box, counts, chosen, choose) {
   const before = new Map([...box.children].map((node) => [node.dataset.kind, node]));
-  box.classList.toggle("chosen", Boolean(chosen));
-  const nodes = counts.filter(([, n]) => n).map(([kind, n, label]) => {
-    const node = before.get(kind) ?? el("button", { type: "button", className: kind }, mark(kind), el("b"), el("span"));
+  const all = counts.reduce((sum, [, n]) => sum + n, 0);
+  const nodes = [["all", all, "in all"], ...counts].filter(([, n]) => n).map(([kind, n, label]) => {
+    const node = before.get(kind) ?? el("button", { type: "button", className: kind }, kind === "all" ? null : mark(kind), el("span", {}, el("b"), el("span")));
     node.dataset.kind = kind;
-    node.style.setProperty("--n", n);
-    node.children[1].textContent = n;
-    node.children[2].textContent = label;
-    node.onclick = () => choose(chosen === kind ? "" : kind);
-    node.setAttribute("aria-pressed", String(chosen === kind));
+    node.lastChild.firstChild.textContent = n;
+    node.lastChild.lastChild.textContent = ` ${label}`;
+    const value = kind === "all" ? "" : kind;
+    node.onclick = () => choose(value);
+    node.setAttribute("aria-pressed", String(chosen === value));
     return node;
   });
   if (nodes.length !== box.childElementCount || nodes.some((node, i) => node !== box.children[i])) box.replaceChildren(...nodes);
@@ -118,8 +106,11 @@ export function startAtTop(id, box) {
 }
 /** On phones the list and the open item take turns. */
 export function listBack(close) {
-  $("back").onclick = () => { $("desk").classList.remove("open"); close(); $("list").querySelector('.item[aria-current="true"]')?.scrollIntoView({ block: "center" }); };
+  $("back").onclick = () => { $("desk").classList.remove("open"); close(); const item = $("list").querySelector('.item[aria-current="true"]'); item?.scrollIntoView({ block: "center" }); item?.focus({ preventScroll: true }); };
 }
+
+/** Opening what is already open must not throw away what was typed there. */
+export const mustLoad = (id, open, unsaved) => id !== open?.id || !unsaved;
 
 /** Where one step leads, or -1 at either end. An open item that isn't in the list (it may be filtered out) starts at the nearest end. */
 export const stepFrom = (count, at, step) => {

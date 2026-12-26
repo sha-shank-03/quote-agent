@@ -2,7 +2,7 @@
 
 Customers email you asking for prices. This reads the email, the spreadsheet or the photo of their list, finds each item in your own price list, and prepares the quote and the reply. You check it and send it.
 
-![A photo of a handwritten list next to the quote made from it. One number is hidden by a stain, so the reply asks for it](docs/review-page.png)
+![The start page: a globe of blue and white dots behind the words "26 quotes waiting for you"](docs/overview.png)
 
 - **Reads what customers send:** emails, PDFs, scans, Excel, Word and phone photos.
 - **Your prices, not AI prices.** Claude only matches what they asked for to your list. It isn't shown your prices while it reads. Ordinary code looks up the price and does the sums.
@@ -51,6 +51,10 @@ Either way, finish on the review page:
 ```bash
 npm run quotes -- review
 ```
+
+Scroll the start page to watch your next request turn into a quote, or go straight to the list:
+
+![A photo of a handwritten list next to the quote made from it. One number is hidden by a stain, so the reply asks for it](docs/review-page.png)
 
 Approving gives the quote its number and puts a PDF and an email draft in `my-quotes/ready`. Open the draft in your mail program and send it. `npm run quotes -- help` lists every command.
 
@@ -130,5 +134,7 @@ npm run check
 ```
 
 This runs the type check, the tests and the evaluation. The reading rules are in `src/instructions.ts`, the pricing in `src/quote.ts`, and the only code that changes a record is `src/desk.ts`. `npm run eval:live` reads the samples through the Claude API with your own account, which costs money. `scripts/make-samples.ts` makes the sample files again.
+
+The start page is drawn with [three.js](https://threejs.org) (MIT licence, a copy is in `src/page/vendor`). The font is Outfit (SIL Open Font License, in `src/page/fonts`).
 
 MIT licence. All businesses, people and requests in the samples are made up.

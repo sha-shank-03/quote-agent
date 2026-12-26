@@ -8,10 +8,13 @@ import { DeskError, isClean, type Desk, type Item } from "./desk.ts";
 import { PdfProblem } from "./pdf.ts";
 
 const page = (name: string) => readFileSync(new URL(`./page/${name}`, import.meta.url));
-const JS = "text/javascript; charset=utf-8", CSS = "text/css; charset=utf-8", FONT = "font/woff2";
+const SCRIPTS = ["app", "kit", "home", "filter", "story", "beats", "scene/math", "scene/stage", "scene/shapes", "scene/dots", "scene/flat", "scene/field", "scene/button", "vendor/three.module.min", "vendor/RoundedBoxGeometry", "vendor/RoomEnvironment"];
+const STYLES = ["theme", "home", "style"], FONTS = ["Outfit-Regular", "Outfit-Bold"];
+const files = (names: string[], ending: string, type: string): [string, [string, string]][] => names.map((name) => [`/${name}${ending}`, [`${name}${ending}`, type]]);
+/** Everything the page may ask for, by name, so no other file can be reached. */
 const STATIC: Record<string, [string, string]> = {
-  "/": ["index.html", "text/html; charset=utf-8"], "/app.js": ["app.js", JS], "/kit.js": ["kit.js", JS], "/theme.css": ["theme.css", CSS], "/style.css": ["style.css", CSS],
-  "/fonts/inter-latin.woff2": ["fonts/inter-latin.woff2", FONT], "/fonts/inter-latin-ext.woff2": ["fonts/inter-latin-ext.woff2", FONT],
+  "/": ["index.html", "text/html; charset=utf-8"],
+  ...Object.fromEntries([...files(SCRIPTS, ".js", "text/javascript; charset=utf-8"), ...files(STYLES, ".css", "text/css; charset=utf-8"), ...files(FONTS.map((name) => `fonts/${name}`), ".ttf", "font/ttf")]),
 };
 const SAFE = {
   "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'",
@@ -20,7 +23,7 @@ const SAFE = {
 const MAX_BODY = 1024 * 1024;
 
 const short = (i: Item) => ({
-  id: i.id, name: i.name, status: i.status, clean: isClean(i), number: i.number, who: i.quote.customer.company || i.quote.customer.name || i.quote.customer.email || i.name, subject: i.opened.subject, received: i.received,
+  id: i.id, name: i.name, status: i.status, review_hash: i.review_hash, clean: isClean(i), number: i.number, who: i.quote.customer.company || i.quote.customer.name || i.quote.customer.email || i.name, subject: i.opened.subject, received: i.received,
   currency: i.quote.currency, total: i.quote.total, priced: i.quote.lines.filter((l) => l.state === "priced").length, items: i.quote.lines.length, questions: i.quote.questions.length,
   stops: i.quote.findings.filter((f) => f.level === "stop").length, checks: i.quote.findings.filter((f) => f.level === "check").length, first: i.quote.findings[0]?.title ?? "",
 });
