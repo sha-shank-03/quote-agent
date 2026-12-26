@@ -8,9 +8,13 @@ import { DeskError, isClean, type Desk, type Item } from "./desk.ts";
 import { PdfProblem } from "./pdf.ts";
 
 const page = (name: string) => readFileSync(new URL(`./page/${name}`, import.meta.url));
-const STATIC: Record<string, [string, string]> = { "/": ["index.html", "text/html; charset=utf-8"], "/app.js": ["app.js", "text/javascript; charset=utf-8"], "/style.css": ["style.css", "text/css; charset=utf-8"] };
+const JS = "text/javascript; charset=utf-8", CSS = "text/css; charset=utf-8", FONT = "font/woff2";
+const STATIC: Record<string, [string, string]> = {
+  "/": ["index.html", "text/html; charset=utf-8"], "/app.js": ["app.js", JS], "/kit.js": ["kit.js", JS], "/theme.css": ["theme.css", CSS], "/style.css": ["style.css", CSS],
+  "/fonts/archivo-latin.woff2": ["fonts/archivo-latin.woff2", FONT], "/fonts/archivo-latin-ext.woff2": ["fonts/archivo-latin-ext.woff2", FONT],
+};
 const SAFE = {
-  "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'",
+  "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'",
   "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "cache-control": "no-store",
 };
 const MAX_BODY = 1024 * 1024;

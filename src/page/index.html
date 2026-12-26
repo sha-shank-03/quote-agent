@@ -3,21 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a4a57" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#06232b" media="(prefers-color-scheme: dark)">
 <title>Quotes to review</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a4a57'/%3E%3Cpath d='M9 6h10l5 5v15H9z' fill='%23fff'/%3E%3Cpath d='M12.5 14.5h7M12.5 18h7M12.5 21.5h4' stroke='%230a4a57' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<a class="skip" href="#quote">Skip to the open quote</a>
 <header class="top">
-  <div class="headline"><h1 id="headline">Loading requests</h1><p id="worth"></p></div>
-  <label class="who">Your name <input id="person" autocomplete="name" maxlength="80"></label>
+  <button id="back" class="back">Back to all requests</button>
+  <div class="headline"><h1 id="headline">Loading requests…</h1><p id="worth"></p></div>
+  <div class="tools"><label class="who">Your name <input id="person" name="name" autocomplete="name" maxlength="80"></label></div>
+  <div class="pile-row"><div id="pile" class="pile"></div><ul id="key" class="key" aria-label="Requests by state"></ul></div>
 </header>
-<p id="message" class="message" role="status" hidden></p>
 <main class="desk" id="desk">
-  <nav class="list" id="list" aria-label="Requests"></nav>
+  <nav class="list" id="list" aria-label="Requests">
+    <div class="find"><input id="find" type="search" name="find" autocomplete="off" spellcheck="false" aria-label="Find a request" placeholder="Find a customer or subject…"></div>
+    <div id="items"></div>
+    <p class="keys"><kbd>J</kbd> next request, <kbd>K</kbd> the one before</p>
+  </nav>
   <section class="request" id="request" aria-label="What the customer sent"></section>
-  <section class="quote" id="quote" aria-label="The quote"></section>
+  <section class="quote review" id="quote" aria-label="The quote" tabindex="-1"></section>
 </main>
+<div id="message" class="toast" role="status" hidden></div>
 <datalist id="products"></datalist>
 <script src="/app.js" type="module"></script>
 </body>

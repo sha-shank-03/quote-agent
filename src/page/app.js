@@ -1,83 +1,91 @@
-// Everything from a request is shown as text, never as HTML.
-const $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...children) => {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false && c !== ""));
-  return node;
-};
-const digits = (currency) => { try { return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits; } catch { return 2; } };
-const bare = (amount, currency) => {
-  const [whole, part = ""] = amount.split(".");
-  const decimals = part.padEnd(digits(currency), "0");
-  return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${decimals ? `.${decimals}` : ""}`;
-};
-const cash = (amount, currency) => `${currency} ${bare(amount, currency)}`;
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+// The quote page. Everything from a request is shown as text, never as HTML.
+import { $, bare, call, cash, day, drawKey, drawPile, el, fit, isLong, keepPlace, letItLand, listBack, listKeys, moment, plural, readable, sheet, stamp, startAtTop, tell } from "/kit.js";
+
 const writer = (by) => (/^claude/i.test(by) ? "Claude" : by);
 
-let state = null, open = null, editing = null, busy = false, part = 0, draft = null, typedReason = "";
+let state = null, open = null, editing = null, busy = false, part = 0, draft = null, typedReason = "", landed = null;
 
-async function call(path, data) {
-  const response = await fetch(path, data === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
-  const answer = await response.json();
-  if (!response.ok) throw new Error(answer.error);
-  return answer;
-}
-function tell(text, bad = false) { const box = $("message"); box.textContent = text; box.className = `message${bad ? " bad" : ""}`; box.hidden = !text; }
 /** Runs one action at a time. If it fails, what was typed stays on the screen, unless `reset` puts the saved values back. */
 async function attempt(work, reset = false) {
   if (busy) return;
   busy = true;
+  const focused = document.activeElement?.closest?.(".item")?.dataset.id;
+  document.body.setAttribute("aria-busy", "true");
   const buttons = [...document.querySelectorAll("button:not(:disabled)")];
   buttons.forEach((b) => { b.disabled = true; });
   try { tell(""); await work(); draw(); } catch (error) {
-    buttons.forEach((b) => { b.disabled = false; });
     if (reset) draw();
     tell(error.message, true);
-    window.scrollTo(0, 0);
-  } finally { busy = false; }
+  } finally {
+    // Most buttons were drawn again. The ones that stay on the page need switching back on.
+    buttons.filter((b) => b.isConnected).forEach((b) => { b.disabled = false; });
+    busy = false;
+    document.body.removeAttribute("aria-busy");
+    if (focused) $("items").querySelector(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
+  }
 }
 const keepReply = () => { if (draft) throw new Error("You changed the reply. Save it or undo your changes first."); };
-const person = () => { const name = $("person").value.trim(); if (!name) { $("person").focus(); throw new Error("Enter your name first, so the record shows who decided."); } return name; };
-const refresh = async () => { state = await call("/api/requests"); $("products").replaceChildren(...state.products.map((p) => el("option", { value: p.code, label: `${p.name}${p.price ? ` · ${bare(p.price, state.currency)} per ${p.unit}` : ""}` }))); };
+const person = () => { const name = $("person").value.trim(); if (!name) { $("person").focus(); throw new Error("Enter your name at the top first, so the record shows who decided."); } return name; };
+const currencies = () => [...new Set([state.currency, ...state.requests.map((r) => r.currency)])];
+const refresh = async () => { state = await call("/api/requests"); $("products").replaceChildren(...state.products.map((p) => el("option", { value: p.code, label: `${p.name}${p.price ? `, ${bare(p.price, state.currency)} per ${p.unit}` : ""}` }))); };
 const take = (item) => { if (open?.id !== item.id) { part = 0; typedReason = ""; } open = item; editing = null; draft = null; };
 const show = async (id) => take(await call(`/api/requests/${id}`));
 const act = (action, data) => call(`/api/requests/${open.id}/${action}`, { person: person(), review_hash: open.review_hash, ...data });
 /** Most serious first, in the same order as the list. */
 const urgency = (r) => (r.stops ? 0 : r.checks ? 1 : 2);
 const byUrgency = (a, b) => urgency(a) - urgency(b) || a.id - b.id;
+const kindOf = (r) => (r.status === "declined" ? "no" : r.status === "ready" ? "done" : r.stops ? "stop" : r.checks ? "check" : "clean");
+const pick = (id) => attempt(async () => { if (id !== open?.id) keepReply(); await show(id); $("desk").classList.add("open"); });
 
 function drawTop() {
   const s = state.summary;
   $("headline").textContent = s.waiting ? `${plural(s.waiting, "quote")} waiting for you` : s.requests ? "Every request has been answered" : "No requests yet";
-  $("worth").textContent = s.waiting ? `Worth ${s.waiting_worth} so far. ${s.clean ? `${s.clean} ${s.clean === 1 ? "has" : "have"} nothing to check.` : ""}` : s.requests ? `Approved: ${s.ready_worth}` : "Read some requests first, then reload this page.";
+  $("worth").textContent = s.waiting ? `Worth ${readable(s.waiting_worth, currencies())} so far. ${s.clean ? `${s.clean} ${s.clean === 1 ? "has" : "have"} nothing to check.` : ""}` : s.requests ? `Approved: ${readable(s.ready_worth, currencies())}` : "Add some customer requests and read them, then reload this page.";
+  const kinds = state.requests.map(kindOf), count = (kind) => kinds.filter((k) => k === kind).length;
+  drawPile($("pile"), state.requests.map((r, i) => ({ id: r.id, kind: kinds[i], title: `${r.who}${r.priced ? `, ${cash(r.total, r.currency)}` : ""}` })).sort((a, b) => a.id - b.id), open?.id, pick);
+  drawKey($("key"), [["stop", count("stop"), "to stop"], ["check", count("check"), "to check"], ["clean", count("clean"), "ready for your yes"], ["done", count("done"), "approved"], ["no", count("no"), "declined"]]);
   document.title = s.waiting ? `(${s.waiting}) Quotes to review` : "Quotes to review";
 }
 
+const found = (r) => { const words = $("find").value.trim().toLowerCase(); return !words || `${r.who} ${r.subject} ${r.number ?? ""} ${r.total} ${r.first}`.toLowerCase().includes(words); };
+
 function drawList() {
-  const groups = [["Look closer", (r) => r.status === "waiting" && !r.clean], ["Nothing to check", (r) => r.status === "waiting" && r.clean], ["Approved", (r) => r.status === "ready"], ["Declined", (r) => r.status === "declined"]];
-  $("list").replaceChildren(...groups.flatMap(([title, pick]) => {
-    const list = state.requests.filter(pick).sort(byUrgency);
+  const waiting = (r) => r.status === "waiting";
+  const groups = [["Stop", (r) => waiting(r) && r.stops], ["Check", (r) => waiting(r) && !r.stops && r.checks], ["Ready for your yes", (r) => waiting(r) && !r.stops && !r.checks], ["Approved", (r) => r.status === "ready"], ["Declined", (r) => r.status === "declined"]];
+  const shown = state.requests.filter(found);
+  const rows = groups.flatMap(([title, belongs]) => {
+    const list = shown.filter(belongs).sort(byUrgency);
     if (!list.length) return [];
-    return [el("h2", { textContent: `${title} (${list.length})` }), ...list.map((r) => {
-      const more = r.stops + r.checks - 1, waiting = r.status === "waiting";
-      const item = el("button", { className: "item", onclick: () => attempt(async () => { if (r.id !== open?.id) keepReply(); await show(r.id); $("desk").classList.add("open"); }) },
-        el("strong", { textContent: r.who }), el("span", { className: "sum", textContent: r.priced ? bare(r.total, r.currency) : "" }),
-        el("span", { className: `why ${waiting ? (r.stops ? "stop" : r.checks ? "check" : "") : ""}`, textContent: waiting && !r.clean ? `${r.first}${more > 0 ? `, and ${more} more` : ""}` : [r.number, r.subject].filter(Boolean).join(" · ") }));
+    return [el("h2", {}, title, el("span", { textContent: list.length })), ...list.map((r) => {
+      const more = r.stops + r.checks - 1;
+      const sum = r.priced ? cash(r.total, r.currency) : "";
+      const item = el("button", { className: `item${isLong(sum) ? " long" : ""}`, onclick: () => pick(r.id) }, sheet(kindOf(r)),
+        el("strong", { textContent: r.who }), el("span", { className: "sum", textContent: sum }),
+        el("span", { className: "why", textContent: waiting(r) && !r.clean ? `${r.first}${more > 0 ? `, and ${more} more` : ""}` : [r.number, r.subject].filter(Boolean).join(", ") }));
+      item.dataset.id = r.id;
       item.setAttribute("aria-current", String(open?.id === r.id));
       return item;
     })];
-  }));
+  });
+  keepPlace($("list"), () => $("items").replaceChildren(...(rows.length ? rows : [el("p", { className: "none", textContent: state.requests.length ? "No request matches that." : "Requests you read will be listed here." })])));
+}
+
+/** The decision, stamped on what the customer sent. */
+function drawStamp() {
+  const sent = $("request").querySelector(".sent"), d = open?.decision;
+  sent?.querySelector(".stamp")?.remove();
+  if (sent && d) sent.append(stamp(d.decision === "approve" ? "Approved" : "Declined", d.person, d.at, { no: d.decision !== "approve", fresh: landed === open.id }));
+  landed = null;
 }
 
 function drawRequest() {
   const box = $("request");
-  if (!open) return box.replaceChildren(el("p", { className: "empty", textContent: "Choose a request to see it here." }));
+  if (!open) return box.replaceChildren(state.requests.length ? el("p", { className: "empty", textContent: "Choose a request to see it here." }) : el("p", { className: "empty" }, el("b", { textContent: "No requests yet" }), "Add customer emails, photos or files to your requests folder, read them, then reload this page."));
   const mark = `${open.id}/${part}`;
-  if (box.dataset.shown === mark) return;
+  if (box.dataset.shown === mark) return drawStamp();
   box.dataset.shown = mark;
   const { parts } = open.opened, now = parts[part], src = `/api/requests/${open.id}/part/${part}`;
-  const tabs = parts.length > 1 ? el("div", { className: "tabs" }, parts.map((p, i) => { const b = el("button", { textContent: i === 0 && /\.eml$/i.test(p.name) ? "Email" : p.name, onclick: () => { part = i; drawRequest(); } }); b.setAttribute("aria-pressed", String(i === part)); return b; })) : null;
+  const tabs = parts.length > 1 ? el("div", { className: "tabs" }, parts.map((p, i) => { const b = el("button", { textContent: i === 0 && /\.eml$/i.test(p.name) ? "Email" : p.name, onclick: () => { part = i; drawRequest(); $("request").querySelectorAll(".tabs button")[i]?.focus(); } }); b.setAttribute("aria-pressed", String(i === part)); return b; })) : null;
   let view;
   if (now.problem) view = el("p", { className: "empty", textContent: `${now.name} couldn't be opened. ${now.problem}` });
   else if (now.type === "text/plain") {
@@ -88,15 +96,16 @@ function drawRequest() {
       letter.append(el("div", { className: "scroll" }, table));
     } else {
       const mail = /^From: (.*)\n(?:Date: (.*)\n)?Subject: (.*)\n\n([\s\S]*)$/.exec(now.text);
-      if (mail) letter.append(el("header", {}, el("b", { textContent: mail[3] || "No subject" }), el("span", { textContent: [mail[1], mail[2]].filter(Boolean).join(" · ") })), el("p", { textContent: mail[4] }));
+      if (mail) letter.append(el("header", {}, el("b", { textContent: mail[3] || "No subject" }), el("span", { textContent: mail[1] }), mail[2] ? el("span", { textContent: day(mail[2]) }) : ""), el("p", { textContent: mail[4] }));
       else letter.append(el("p", { textContent: now.text }));
     }
     view = letter;
   } else view = now.type === "application/pdf" ? el("iframe", { src: `${src}#toolbar=0&navpanes=0&view=FitH`, title: now.name }) : el("img", { src, alt: `Picture of ${now.name}` });
-  box.replaceChildren(...[tabs, view].filter(Boolean));
+  box.replaceChildren(...[tabs, el("div", { className: "sent" }, el("div", { className: "holder" }, view))].filter(Boolean));
+  drawStamp();
 }
 
-const finding = (f) => el("div", { className: `finding ${f.level}` }, el("b", { textContent: f.title }), el("span", { textContent: f.detail }));
+const finding = (f) => el("div", { className: `slip ${f.level}` }, el("b", { textContent: f.title }), el("span", { textContent: readable(f.detail, currencies()) }));
 
 /** Sends the choices again with one line changed. */
 async function choose(change) {
@@ -157,14 +166,16 @@ function totals() {
     const input = el("input", { value: quote.delivery?.amount ?? "", placeholder: "Not included", inputMode: "decimal", ariaLabel: "Delivery price", onchange: () => attempt(() => choose({ delivery: input.value.trim() }), true) });
     delivery = input;
   }
-  return el("div", { className: "totals" }, row("Goods", bare(quote.goods, quote.currency)), row("Delivery", delivery), quote.taxes.map((t) => row(`${t.name} ${t.rate}%`, bare(t.amount, quote.currency))), row("Total", cash(quote.total, quote.currency), "grand"));
+  const grand = row("Total", cash(quote.total, quote.currency), "grand");
+  fit(grand.lastChild);
+  return el("div", { className: "totals" }, row("Goods", bare(quote.goods, quote.currency)), row("Delivery", delivery), quote.taxes.map((t) => row(`${t.name} ${t.rate}%`, bare(t.amount, quote.currency))), grand);
 }
 
 function reply() {
   const { message, outdated } = open, waiting = open.status === "waiting";
   const now = draft ?? message, gap = "[Your answer:";
   const parts = [el("h3", { textContent: "Your reply" })];
-  if (outdated) parts.push(el("details", { className: "finding check" }, el("summary", { textContent: `The quote changed after ${writer(outdated.by)} wrote the reply, so this is a fresh one. See the old one` }), el("p", { textContent: outdated.body })));
+  if (outdated) parts.push(el("details", { className: "slip check" }, el("summary", { textContent: `The quote changed after ${writer(outdated.by)} wrote the reply, so this is a fresh one. See the old one` }), el("p", { textContent: outdated.body })));
   if (!waiting) return [...parts, el("div", { className: "email" }, el("b", { textContent: message.subject }), el("p", { textContent: message.body }))];
   const note = el("p", { className: "sub" });
   const save = el("button", { textContent: "Save reply", onclick: () => attempt(async () => { take(await act("message", { subject: subject.value, body: body.value })); tell("Reply saved."); }) });
@@ -194,7 +205,10 @@ function decide() {
     keepReply();
     if (action === "approve" && editing) throw new Error("Save or cancel the item you are changing first.");
     const item = await act(action, { reason: reason.value });
-    typedReason = ""; await refresh(); take(item); tell(text(item));
+    typedReason = ""; await refresh(); take(item); landed = item.id;
+    drawTop(); drawRequest();
+    await letItLand();
+    tell(text(item));
   };
   return el("div", { className: "decide" }, blocked ? el("p", { className: "sub warn", textContent: `Before you can approve: ${blocked.title.toLowerCase()}${blocked.line ? ` (item ${blocked.line.replace("+", "")})` : ""}.` }) : null, reason,
     el("div", { className: "actions wide" }, el("button", { className: "yes", textContent: facts.quote_attached ? "Approve quote" : "Approve reply", onclick: () => attempt(() => done("approve", (i) => `${i.number} is approved. Download the email and send it.`)) }), facts.quote_attached ? el("a", { className: "button", href: `/api/requests/${open.id}/pdf`, target: "_blank", textContent: "See the PDF" }) : null, el("button", { textContent: "Decline", onclick: () => attempt(() => done("decline", () => "Declined.")) })));
@@ -210,27 +224,30 @@ function drawQuote() {
   const lines = el("ol", { className: "lines" }, quote.lines.map(drawLine));
   if (editing === extra) lines.append(el("li", { className: "line" }, lineForm({ id: extra, state: "open" })));
   box.replaceChildren(el("div", { className: "body" },
-    el("button", { className: "back plain", textContent: "Back to the list", onclick: () => { $("desk").classList.remove("open"); } }),
     el("h2", { textContent: customer.company || customer.name || customer.email || open.name }),
-    el("p", { className: "sub", textContent: [customer.company ? customer.name : "", customer.email, open.reading.needed_by ? `needed by ${open.reading.needed_by}` : ""].filter(Boolean).join(" · ") }),
+    el("p", { className: "sub", textContent: [customer.company ? customer.name : "", customer.email, open.reading.needed_by ? `needed by ${day(open.reading.needed_by)}` : ""].filter(Boolean).join(", ") }),
     waiting && state.customers.length ? el("label", { className: "known" }, "Prices for", pick, customer.discount_percent !== "0" ? el("span", { textContent: `${customer.discount_percent}% off` }) : null) : null,
-    quote.findings.filter((f) => !f.line).map(finding),
+    el("div", { className: "slips" }, quote.findings.filter((f) => !f.line).map(finding)),
     lines,
     waiting && editing !== extra ? el("button", { className: "plain", textContent: "Add an item", onclick: () => { editing = extra; draw(); } }) : null,
     quote.lines.some((l) => l.state === "priced") ? totals() : null,
     reply(),
-    el("details", { className: "log" }, el("summary", { textContent: "What happened so far" }), el("ul", {}, open.log.map((l) => el("li", { textContent: `${l.at.slice(0, 16).replace("T", " ")}  ${l.event} ${l.detail}` })))),
+    el("details", { className: "log" }, el("summary", { textContent: "What happened so far" }), el("ul", {}, open.log.map((l) => el("li", {}, el("time", { dateTime: l.at, textContent: moment(l.at) }), el("span", { textContent: `${l.event} ${l.detail}` }))))),
   ), decide());
   if (box.dataset.shown === String(open.id)) box.scrollTop = top; else box.scrollTop = 0;
   box.dataset.shown = open.id;
 }
 
-function draw() { if (!state) return; drawTop(); drawList(); drawRequest(); drawQuote(); }
+function draw() { if (!state) return; drawTop(); drawList(); drawRequest(); drawQuote(); startAtTop(open?.id, $("quote")); }
 
+listKeys($("list"), () => editing !== null);
+window.addEventListener("resize", () => { if (state) drawTop(); });
+listBack(drawTop);
+$("find").addEventListener("input", drawList);
 $("person").value = localStorage.getItem("person") ?? "";
 $("person").addEventListener("change", () => localStorage.setItem("person", $("person").value.trim()));
 attempt(async () => {
   await refresh();
   const first = state.requests.filter((r) => r.status === "waiting").sort(byUrgency)[0];
-  if (first) await show(first.id);
+  if (first && window.innerWidth >= 1040) await show(first.id);
 });

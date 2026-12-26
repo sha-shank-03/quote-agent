@@ -19,7 +19,7 @@ async function open(r = reading()) {
 
 test("nothing is shown without the key", async () => {
   const { base, cookie, id } = await open();
-  for (const path of ["/", "/?key=wrong", "/app.js", "/api/requests", `/api/requests/${id}/pdf`]) assert.equal((await fetch(base + path, { redirect: "manual" })).status, 401, path);
+  for (const path of ["/", "/?key=wrong", "/app.js", "/theme.css", "/fonts/archivo-latin.woff2", "/api/requests", `/api/requests/${id}/pdf`]) assert.equal((await fetch(base + path, { redirect: "manual" })).status, 401, path);
   assert.match(cookie, /HttpOnly; SameSite=Strict/);
 });
 test("other sites and other host names are refused", async () => {
@@ -47,4 +47,16 @@ test("bad requests get a plain answer", async () => {
   assert.equal((await fetch(`${base}/../settings.json`, { headers })).status, 404);
   assert.equal((await post(`/api/requests/${id}/write`, { person: "Asha" })).status, 409);
   assert.equal((await fetch(`${base}/api/requests/${id}/approve`, { method: "POST", headers: { ...headers, "content-type": "text/plain" }, body: "{}" })).status, 409);
+});
+
+test("the page brings its own look, fonts included, and loads nothing from elsewhere", async () => {
+  const { base, headers } = await open();
+  const page = await fetch(`${base}/`, { headers });
+  assert.match(page.headers.get("content-security-policy")!, /default-src 'none';.*font-src 'self'/);
+  for (const [path, type] of [["/theme.css", "text/css"], ["/style.css", "text/css"], ["/kit.js", "text/javascript"], ["/app.js", "text/javascript"], ["/fonts/archivo-latin.woff2", "font/woff2"], ["/fonts/archivo-latin-ext.woff2", "font/woff2"]] as const) {
+    const file = await fetch(base + path, { headers });
+    assert.equal(file.status, 200, path);
+    assert.ok(file.headers.get("content-type")!.startsWith(type), path);
+    if (type !== "font/woff2") assert.doesNotMatch(await file.text(), /https?:\/\/(?!www\.w3\.org)/, path);
+  }
 });
