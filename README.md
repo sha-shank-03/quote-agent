@@ -15,7 +15,7 @@ Customers email you asking for prices. This reads the email, the spreadsheet or 
 You need [Node.js](https://nodejs.org) 22.18 or newer. The demo needs no account and sends nothing anywhere.
 
 ```bash
-git clone https://github.com/sha-shank-03/quote-agent.git
+git clone https://github.com/moonbyteai/quote-agent.git
 cd quote-agent
 npm install
 npm run demo
